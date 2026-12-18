@@ -129,6 +129,22 @@ select,input[type=text]{
 .leaflet-popup-content-wrapper{background:var(--peat-2);color:var(--lichen);border-radius:2px;border:1px solid var(--line)}
 .leaflet-popup-tip{background:var(--peat-2)}
 .leaflet-popup-content{margin:12px 14px;font-size:13px;line-height:1.5}
+/* kartvalet hopfällt: ljus ikon som syns mot den mörka bakgrunden */
+.leaflet-control-layers-toggle{
+  width:36px!important;height:36px!important;background-size:20px 20px!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C7D0C2' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 8l10 5 10-5z'/%3E%3Cpath d='m2 13 10 5 10-5'/%3E%3C/svg%3E")!important;
+}
+/* myrrutan: rubrikrad med knapp för att fälla ihop */
+.pophuvud{display:flex;align-items:flex-start;gap:8px;padding-right:14px}
+.pophuvud b{flex:1}
+.poppoang{font-family:var(--mono);font-weight:600;color:var(--amber);white-space:nowrap}
+.popliten{
+  background:var(--peat-3);border:1px solid var(--line);color:var(--lichen);
+  font-family:var(--mono);font-size:13px;line-height:1;width:26px;height:22px;
+  border-radius:2px;cursor:pointer;flex:none;padding:0;
+}
+.liten .popkropp{display:none}
+.leaflet-container a.leaflet-popup-close-button{top:4px;right:2px}
 .leaflet-popup-content b{color:#EAF0E6;font-size:14px}
 .leaflet-popup-content .pm{font-family:var(--mono);font-size:11.5px;color:var(--lichen-dim);display:block;margin-top:5px}
 .leaflet-popup-content a{color:var(--amber);font-family:var(--mono);font-size:11.5px;text-decoration:none;border-bottom:1px solid rgba(220,154,46,.4);display:inline-block;margin-top:9px}
@@ -386,13 +402,17 @@ let etikettLager = null;
     }
   }
 
-  L.control.layers(baser, overlays, { position:'topright', collapsed:false }).addTo(map);
+  // På mobilen visas kartvalet som en liten knapp som fälls ut vid tryck.
+  const smal = window.matchMedia('(max-width:899px)').matches;
+  L.control.layers(baser, overlays, { position:'topright', collapsed:smal }).addTo(map);
 
   if (Object.keys(baser).length === 1 && !etikettLager){
     const varning = L.control({ position:'topright' });
     varning.onAdd = () => {
       const d = L.DomUtil.create('div','tilewarn');
-      d.innerHTML = 'Endast satellitbild kommer fram just nu. Prova att ladda om sidan.';
+      d.innerHTML = 'Endast satellitbild kommer fram just nu. Prova att ladda om sidan. <u>Dölj</u>';
+      d.style.cursor = 'pointer';
+      L.DomEvent.on(d, 'click', e => { L.DomEvent.stop(e); varning.remove(); });
       return d;
     };
     varning.addTo(map);
@@ -768,7 +788,7 @@ function rita(){
     const poly = L.polygon(t.latlngs, {
       color: fargAvPoang(t.poang), weight:1.4, opacity:.95,
       fillColor: fargAvPoang(t.poang), fillOpacity:.28
-    }).bindPopup(popupHtml(t));
+    }).bindPopup(() => popupHtml(t), { autoPanPadding:[12, 12], maxWidth:260 });
     poly.on('click', () => valj(t.p.id, false));
     poly._loid = t.p.id;
     lager.addLayer(poly);
@@ -824,13 +844,33 @@ function forklaring(t){
 function popupHtml(t){
   const lat = t.p.c[1], lon = t.p.c[0];
   const g = 'https://www.google.com/maps?q=' + lat + ',' + lon;
-  return '<b>' + t.p.n + '</b>' +
+  return '<div class="popruta' + (popupLiten ? ' liten' : '') + '">' +
+    '<div class="pophuvud"><b>' + t.p.n + '</b>' +
+    '<span class="poppoang">' + t.poang + '</span>' +
+    '<button class="popliten" aria-label="' + (popupLiten ? 'Visa mer' : 'Visa mindre') + '">' +
+    (popupLiten ? '+' : '–') + '</button></div>' +
+    '<div class="popkropp">' +
     '<span class="pm">' + (t.p.t || 'Okänd myrtyp') + ' · ' + KLASSNAMN[t.p.k] + '</span>' +
     '<span class="pm">' + t.p.ha + ' ha · ' + t.dist.toFixed(1) + ' km från utgångspunkten</span>' +
     '<span class="pm">Hjortronpoäng ' + t.poang + ' av 100</span>' +
     '<button class="copycoord" data-copy="' + lat + ', ' + lon + '">' + lat + ', ' + lon + ' — kopiera</button>' +
-    '<a href="' + g + '" target="_blank" rel="noopener">Öppna i kartor →</a>';
+    '<a href="' + g + '" target="_blank" rel="noopener">Öppna i kartor →</a>' +
+    '</div></div>';
 }
+
+// Ihopfälld eller utfälld myrruta. Valet gäller även nästa myr man trycker på.
+let popupLiten = false;
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('.popliten');
+  if (!b) return;
+  ev.stopPropagation();
+  popupLiten = !popupLiten;
+  const ruta = b.closest('.popruta');
+  ruta.classList.toggle('liten', popupLiten);
+  b.textContent = popupLiten ? '+' : '–';
+  b.setAttribute('aria-label', popupLiten ? 'Visa mer' : 'Visa mindre');
+  lager.eachLayer(l => { if (l.isPopupOpen && l.isPopupOpen()) l.getPopup().update(); });
+});
 
 // Fungerar även när visningsappen blockerar utgående länkar.
 document.addEventListener('click', ev => {
