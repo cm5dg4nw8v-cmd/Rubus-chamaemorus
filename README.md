@@ -16,9 +16,11 @@ Hjortronskannern: en karta som hittar lovande hjortronmyrar norr om Dalälven. D
 1. Öppna fliken **Actions** i repot och välj **VMI-data** till vänster.
 2. Tryck på **Run workflow**.
    - Steget **leta** tar reda på var VMI-filerna för varje län finns och vilka fält de har. Resultatet visas på körningens sida och sparas i `pipeline/discovered.json`.
-   - Steget **bygg** laddar ner filerna i `pipeline/sources.json` och skriver `data/<län>.json`.
+   - Steget **bygg** hämtar myrarna ur länsstyrelsernas nationella VMI-lager och skriver `data/<län>.json`. Källorna står i `pipeline/sources.json`.
 
 Länen är Dalarna (W), Gävleborg (X), Västernorrland (Y), Jämtland (Z), Västerbotten (AC) och Norrbotten (BD). I Dalarna och Gävleborg behålls bara myrar vars mittpunkt ligger norr om Dalälven. Mer om gränsen finns i `pipeline/dalalven.py`.
+
+Det nationella lagret saknar myrtyp. Myrtyp läggs därför bara på för Norrbotten (från länsstyrelsens delobjektsskikt) och Hälsingland (från appens ursprungliga data). För övriga myrar är typen okänd.
 
 VMI täcker inte fjällen. Där ingår bara myrar större än 10 ha, och i Norrbotten bara myrar större än 50 ha.
 

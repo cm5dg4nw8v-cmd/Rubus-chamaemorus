@@ -1,0 +1,95 @@
+{
+ "kalla": "VMI © Naturvårdsverket och länsstyrelserna",
+ "lan": [
+  {
+   "lan": "W",
+   "namn": "Dalarna",
+   "fil": "W.json",
+   "antal": 964,
+   "med_typ": 0,
+   "bbox": [
+    12.2041,
+    60.1522,
+    16.6076,
+    61.9663
+   ],
+   "byggd": "2026-12-18",
+   "kb": 619
+  },
+  {
+   "lan": "X",
+   "namn": "Gävleborg",
+   "fil": "X.json",
+   "antal": 2081,
+   "med_typ": 1454,
+   "bbox": [
+    14.4696,
+    60.2281,
+    17.4865,
+    62.3348
+   ],
+   "byggd": "2026-12-18",
+   "kb": 1622
+  },
+  {
+   "lan": "Y",
+   "namn": "Västernorrland",
+   "fil": "Y.json",
+   "antal": 673,
+   "med_typ": 0,
+   "bbox": [
+    14.8924,
+    62.1476,
+    19.2228,
+    63.9864
+   ],
+   "byggd": "2026-12-18",
+   "kb": 630
+  },
+  {
+   "lan": "Z",
+   "namn": "Jämtland",
+   "fil": "Z.json",
+   "antal": 4108,
+   "med_typ": 0,
+   "bbox": [
+    12.0701,
+    61.5909,
+    16.9663,
+    65.0383
+   ],
+   "byggd": "2026-12-18",
+   "kb": 3504
+  },
+  {
+   "lan": "AC",
+   "namn": "Västerbotten",
+   "fil": "AC.json",
+   "antal": 4302,
+   "med_typ": 0,
+   "bbox": [
+    15.0631,
+    63.4823,
+    21.4356,
+    65.9515
+   ],
+   "byggd": "2026-12-18",
+   "kb": 4811
+  },
+  {
+   "lan": "BD",
+   "namn": "Norrbotten",
+   "fil": "BD.json",
+   "antal": 5340,
+   "med_typ": 5329,
+   "bbox": [
+    16.911,
+    65.1159,
+    24.1393,
+    68.6477
+   ],
+   "byggd": "2026-12-18",
+   "kb": 12498
+  }
+ ]
+}

@@ -1,9 +1,12 @@
 {
- "_om": "Var VMI-data för varje län hämtas. Fyll i url efter att 'discover'-körningen har visat var filerna finns. 'falt' anger fältnamn om de inte hittas automatiskt; 'typkoder' översätter sifferkoder till myrtyper; 'skikt' är ett mönster för rätt shapefil om zip-filen innehåller flera.",
- "W":  {"url": ""},
- "X":  {"url": ""},
- "Y":  {"url": "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/Lsty.LstY_vatmark_vmi_yta.zip"},
- "Z":  {"url": ""},
- "AC": {"url": ""},
- "BD": {"url": ""}
+ "_om": "Varifrån datan hämtas. Alla län hämtas från det nationella VMI-lagret, filtrerat på LANKOD. 'typer' lägger på myrtyp: antingen en lokal fil (id -> {t, ko}) eller ett delobjektsskikt i en zip-fil, där den typ som täcker störst yta vinner.",
+ "_nationellt": {
+  "arcgis": "https://ext-geodata-nationella-visning.lansstyrelsen.se/arcgis/rest/services/NV/NV_Inventeringar_EXT/FeatureServer/1"
+ },
+ "W": {},
+ "X": {"typer": [{"fil": "typer_halsingland.json"}]},
+ "Y": {},
+ "Z": {},
+ "AC": {},
+ "BD": {"typer": [{"url": "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/Lstbd.vmi_vatmarkstyper_delobjekt.zip", "id_falt": "OBJ_ID", "typ_falt": "DOBJ_TYPKL"}]}
 }

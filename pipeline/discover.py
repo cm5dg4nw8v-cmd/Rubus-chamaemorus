@@ -37,7 +37,7 @@ LST_KATALOGER = [
     "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/",
 ]
 LST_PREFIX = {"W": "lstw", "X": "lstx", "Y": "lsty", "Z": "lstz", "AC": "lstac", "BD": "lstbd"}
-NYCKELORD = re.compile(r"vmi|vatmark|våtmark|wetland", re.I)
+NYCKELORD = re.compile(r"vmi|vatm|våtm|wetland|myr", re.I)
 MAX_MB = 250
 
 S = requests.Session()
@@ -141,8 +141,149 @@ def undersok_zip(url):
     return {"url": url, "mb": round(len(r.content) / 1e6, 1), "filer": namn[:50], "skikt": skikt}
 
 
+KATALOG = "https://ext-geodatakatalog.lansstyrelsen.se/GeodataKatalogen/srv"
+SOKORD = ["våtmarksinventering", "VMI", "Våtmarksinventeringen", "våtmark", "myr", "våtmarker"]
+FELSOK = []  # råa svar som hjälper oss förstå vad som gick fel
+
+
+def katalog_lankar():
+    """Söker i länsstyrelsernas geodatakatalog (GeoNetwork) efter VMI-poster.
+
+    Provar både CSW och GeoNetworks sök-API, eftersom vi inte vet vilket som
+    är öppet. Returnerar alla URL:er som förekommer i träffarna.
+    """
+    texter = []
+    for ord_ in SOKORD:
+        try:
+            r = S.get(f"{KATALOG}/swe/csw", timeout=90, params={
+                "service": "CSW", "version": "2.0.2", "request": "GetRecords",
+                "typeNames": "csw:Record", "resultType": "results", "elementSetName": "full",
+                "constraintLanguage": "CQL_TEXT", "constraint_language_version": "1.1.0",
+                "constraint": f"AnyText like '%{ord_}%'", "maxRecords": "200"})
+            FELSOK.append(f"CSW '{ord_}': HTTP {r.status_code}, {len(r.text)} tecken: {r.text[:300]!r}")
+            texter.append(r.text)
+        except requests.RequestException as e:
+            FELSOK.append(f"CSW '{ord_}': {e}")
+        try:
+            r = S.post(f"{KATALOG}/api/search/records/_search", timeout=90,
+                       headers={"Accept": "application/json", "Content-Type": "application/json"},
+                       json={"from": 0, "size": 200, "query": {"query_string": {"query": ord_}}})
+            FELSOK.append(f"Sök-API '{ord_}': HTTP {r.status_code}, {len(r.text)} tecken: {r.text[:300]!r}")
+            texter.append(r.text)
+        except requests.RequestException as e:
+            FELSOK.append(f"Sök-API '{ord_}': {e}")
+    urls = set()
+    for t in texter:
+        urls.update(re.findall(r"https?://[^\s\"'<>\\]+", t.replace("&amp;", "&")))
+    return sorted(urls)
+
+
+def gissade_lankar(kod):
+    """Västernorrlands fil heter Lsty.LstY_vatmark_vmi_yta.zip; prova samma mönster."""
+    p = LST_PREFIX[kod]
+    stor = "Lst" + kod.upper()
+    namn = [f"{p.capitalize()}.{stor}_vatmark_vmi_yta", f"{p.capitalize()}.{stor}_vmi_yta",
+            f"{p.capitalize()}.{stor}_vatmark_vmi", f"{p.capitalize()}.{stor}_vmi",
+            f"{p.capitalize()}.Vatmarksinventering", f"{p.capitalize()}.vatmarksinventering",
+            f"{p.capitalize()}.{stor}_Vatmarksinventering"]
+    hittade = []
+    for n in namn:
+        for url in (f"https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/{n}.zip",):
+            try:
+                r = S.head(url, timeout=30, allow_redirects=True)
+                if r.status_code == 200:
+                    hittade.append(url)
+            except requests.RequestException:
+                pass
+        atom = f"https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_{n}.xml"
+        try:
+            r = S.get(atom, timeout=30)
+            if r.status_code == 200 and "<feed" in r.text:
+                hittade += re.findall(r'href="([^"]+\.zip)"', r.text)
+        except requests.RequestException:
+            pass
+    return hittade
+
+
+def undersok_xlsx(url):
+    """Visar rubrikraden och några rader ur ett Excel-ark."""
+    try:
+        import openpyxl
+        r = S.get(url, timeout=300)
+        r.raise_for_status()
+        wb = openpyxl.load_workbook(io.BytesIO(r.content), read_only=True, data_only=True)
+        ark = []
+        for ws in wb.worksheets[:3]:
+            rader = [[str(c) if c is not None else "" for c in rad] for rad in ws.iter_rows(max_row=6, values_only=True)]
+            ark.append({"fil": ws.title, "geometri": "tabell", "antal": ws.max_row, "falt": rader[0] if rader else [],
+                        "exempel": rader[1:4]})
+        return {"url": url, "mb": round(len(r.content) / 1e6, 2), "skikt": ark}
+    except Exception as e:  # noqa: BLE001
+        return {"url": url, "fel": str(e)}
+
+
+ARCGIS = ["https://ext-geodata-lokala-visning.lansstyrelsen.se/arcgis/rest/services",
+          "https://ext-geodata.lansstyrelsen.se/arcgis/rest/services"]
+
+
+def arcgis_lager():
+    """Letar VMI-lager i länsstyrelsernas ArcGIS-tjänster och listar deras fält."""
+    hittade = []
+    for bas in ARCGIS:
+        try:
+            rot = S.get(bas, params={"f": "json"}, timeout=60).json()
+        except Exception as e:  # noqa: BLE001
+            FELSOK.append(f"ArcGIS {bas}: {e}")
+            continue
+        mappar = [m for m in rot.get("folders", []) if re.match(r"lst(w|x|y|z|ac|bd)\b", m, re.I)]
+        FELSOK.append(f"ArcGIS {bas}: mappar {rot.get('folders', [])[:40]}")
+        for m in mappar:
+            try:
+                tj = S.get(f"{bas}/{m}", params={"f": "json"}, timeout=60).json().get("services", [])
+            except Exception as e:  # noqa: BLE001
+                FELSOK.append(f"ArcGIS {m}: {e}")
+                continue
+            for t in tj:
+                url = f"{bas}/{t['name']}/{t['type']}"
+                try:
+                    info = S.get(url, params={"f": "json"}, timeout=60).json()
+                except Exception:  # noqa: BLE001
+                    continue
+                for lager in info.get("layers", []):
+                    if not NYCKELORD.search(lager.get("name", "")):
+                        continue
+                    lurl = f"{url}/{lager['id']}"
+                    try:
+                        li = S.get(lurl, params={"f": "json"}, timeout=60).json()
+                        antal = S.get(f"{lurl}/query", timeout=60,
+                                      params={"where": "1=1", "returnCountOnly": "true", "f": "json"}).json().get("count")
+                        ex = S.get(f"{lurl}/query", timeout=60,
+                                   params={"where": "1=1", "outFields": "*", "returnGeometry": "false",
+                                           "resultRecordCount": 2, "f": "json"}).json()
+                        exempel = [f.get("attributes") for f in ex.get("features", [])]
+                    except Exception as e:  # noqa: BLE001
+                        li, antal, exempel = {}, None, [str(e)]
+                    hittade.append({"url": lurl, "namn": lager["name"], "antal": antal,
+                                    "falt": [f["name"] for f in li.get("fields", []) or []],
+                                    "exempel": json.loads(json.dumps(exempel, default=str))})
+    return hittade
+
+
 def main():
     rapport = {}
+    try:
+        rapport["_arcgis"] = arcgis_lager()
+    except Exception as e:  # noqa: BLE001
+        FELSOK.append(f"ArcGIS: {e}")
+        rapport["_arcgis"] = []
+    katalog = katalog_lankar()
+    print(f"Geodatakatalogen gav {len(katalog)} länkar")
+    atomer = [u for u in katalog if "/ATOM/" in u and u.lower().endswith(".xml")]
+    zippar = [u for u in katalog if u.lower().endswith(".zip")]
+    for a in atomer:
+        zippar += [urljoin(a, z) for z in atom_lankar(a)]
+    zippar = sorted(set(zippar))
+    print(f"  varav {len(atomer)} ATOM-flöden och {len(zippar)} zip-filer")
     for kod, mapp in LAN.items():
         print(f"\n== {kod} ({mapp})")
         kandidater = []
@@ -154,16 +295,14 @@ def main():
             elif re.search(r"\.(gpkg|xlsx?|mdb|accdb|csv)$", f, re.I):
                 kandidater.append(f)
 
-        # 2. Länsstyrelsernas ATOM- och ShapeExport-kataloger
-        for kat in LST_KATALOGER:
-            for f in lista(kat):
-                n = f.rsplit("/", 1)[-1].lower()
-                if n.startswith(LST_PREFIX[kod] + ".") or n.startswith("atom_" + LST_PREFIX[kod] + "."):
-                    if NYCKELORD.search(n):
-                        if n.endswith(".xml"):
-                            kandidater += atom_lankar(f)
-                        else:
-                            kandidater.append(f)
+        # 2. Länsstyrelsernas filer, funna via geodatakatalogen
+        for z in zippar:
+            n = z.rsplit("/", 1)[-1].lower()
+            if n.startswith(LST_PREFIX[kod] + "."):
+                kandidater.append(z)
+
+        # 3. Gissade filnamn efter Västernorrlands mönster
+        kandidater += gissade_lankar(kod)
 
         kandidater = sorted(set(kandidater))
         print(f"  {len(kandidater)} kandidater")
@@ -172,6 +311,8 @@ def main():
             print("  ->", k)
             if k.lower().endswith(".zip"):
                 rapport[kod].append(undersok_zip(k))
+            elif re.search(r"\.xlsx$", k, re.I):
+                rapport[kod].append(undersok_xlsx(k))
             else:
                 rapport[kod].append({"url": k})
 
@@ -180,6 +321,8 @@ def main():
     # Läsbar sammanfattning på körningens sida i GitHub
     rader = ["# VMI-källor som hittades\n"]
     for kod, lista_ in rapport.items():
+        if kod.startswith("_"):
+            continue
         rader.append(f"## {kod}\n")
         if not lista_:
             rader.append("_Inga kandidater hittades._\n")
@@ -191,6 +334,16 @@ def main():
                 else:
                     rader.append(f"  - `{s['fil']}` ({s['geometri']}, {s['antal']} st): {', '.join(s['falt'])}")
         rader.append("")
+    rader.append("## Alla VMI-relaterade länkar i geodatakatalogen\n")
+    rader += [f"- `{u}`" for u in katalog if NYCKELORD.search(u)][:100] or ["_Inga._"]
+    rader.append("\n## VMI-lager i länsstyrelsernas ArcGIS-tjänster\n")
+    for l in rapport.get("_arcgis", []):
+        rader.append(f"- `{l['url']}` {l['namn']} ({l['antal']} st): {', '.join(l['falt'])}")
+    rader.append("\n## Felsökning\n")
+    rader += [f"- {t}" for t in FELSOK]
+    rapport["_katalog"] = katalog
+    rapport["_felsok"] = FELSOK
+    (HAR / "discovered.json").write_text(json.dumps(rapport, ensure_ascii=False, indent=1))
     text = "\n".join(rader)
     print(text)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
