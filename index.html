@@ -161,6 +161,15 @@ select,input[type=text]{
   font-family:var(--mono);font-size:11.5px;padding:9px 8px;border-radius:2px;
 }
 
+/* vald myr: nål som syns även när man zoomar ut */
+.valdnal{position:relative;width:34px;height:44px;pointer-events:auto;cursor:pointer}
+.valdnal svg{position:absolute;left:5px;top:0;width:24px;height:34px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.valdnal b{
+  position:absolute;left:5px;top:32px;width:24px;height:12px;border-radius:50%;
+  border:2px solid #F0B855;animation:valdpuls 1.8s ease-out infinite;
+}
+@keyframes valdpuls{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.2);opacity:0}}
+
 /* min position live */
 .posknapp a{
   display:flex!important;align-items:center;justify-content:center;
@@ -427,6 +436,29 @@ let etikettLager = null;
 })();
 
 const lager = L.layerGroup().addTo(map);
+
+// Den valda myren ritas i ett eget lager ovanpå de andra: en vit kant runt
+// myren och en nål med pulserande ring, så att den syns även utzoomad.
+map.createPane('vald').style.zIndex = 450;
+const valdRitare = L.svg({ pane:'vald' });
+const valdLager = L.layerGroup().addTo(map);
+const NAL = '<svg viewBox="0 0 24 34" aria-hidden="true"><path d="M12 33C12 33 23 19.5 23 12A11 11 0 0 0 1 12C1 19.5 12 33 12 33Z" ' +
+  'fill="#F0B855" stroke="#141A16" stroke-width="1.5"/><circle cx="12" cy="12" r="4.2" fill="#141A16"/></svg>';
+
+function markeraVald(t){
+  valdLager.clearLayers();
+  if (!t) return;
+  L.polygon(t.latlngs, { renderer:valdRitare, pane:'vald', interactive:false, fill:false,
+    color:'#FFFFFF', weight:6, opacity:.85 }).addTo(valdLager);
+  L.polygon(t.latlngs, { renderer:valdRitare, pane:'vald', interactive:false, fill:false,
+    color:'#F0B855', weight:2.5, opacity:1 }).addTo(valdLager);
+  const nal = L.marker([t.p.c[1], t.p.c[0]], {
+    icon:L.divIcon({ className:'', html:'<div class="valdnal">' + NAL + '<b></b></div>',
+      iconSize:[34,44], iconAnchor:[17,38] }),
+    zIndexOffset:900, keyboard:false, title:t.p.n
+  }).addTo(valdLager);
+  nal.on('click', () => lager.eachLayer(l => { if (l._loid === t.p.id) l.openPopup(); }));
+}
 
 /* ---------- min position, live ---------- */
 // Knappen under zoomknapparna har tre lägen:
@@ -784,6 +816,8 @@ function rita(){
   countEl.textContent = träffar.length + ' myrar';
 
   lager.clearLayers();
+  senasteTraffar = new Map(träffar.map(t => [t.p.id, t]));
+  markeraVald(senasteTraffar.get(state.vald));
   träffar.forEach(t => {
     const poly = L.polygon(t.latlngs, {
       color: fargAvPoang(t.poang), weight:1.4, opacity:.95,
@@ -791,6 +825,7 @@ function rita(){
     }).bindPopup(() => popupHtml(t), { autoPanPadding:[12, 12], maxWidth:260 });
     poly.on('click', () => valj(t.p.id, false));
     poly._loid = t.p.id;
+    poly._farg = fargAvPoang(t.poang);
     lager.addLayer(poly);
   });
 
@@ -892,8 +927,11 @@ function markera(b, text){
   inp.focus(); inp.select(); inp.setSelectionRange(0, text.length);
 }
 
+let senasteTraffar = new Map();
+
 function valj(id, zooma){
   state.vald = id;
+  markeraVald(senasteTraffar.get(id));
   document.querySelectorAll('.item').forEach(el => el.classList.toggle('sel', el.dataset.id === id));
   lager.eachLayer(l => {
     if (l._loid === id){
@@ -901,7 +939,7 @@ function valj(id, zooma){
       l.openPopup();
       l.setStyle({ weight:3, color:'#F0B855' });
     } else {
-      l.setStyle({ weight:1.4 });
+      l.setStyle({ weight:1.4, color:l._farg });
     }
   });
   const sel = document.querySelector('.item.sel');
