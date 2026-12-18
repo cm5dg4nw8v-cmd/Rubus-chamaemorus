@@ -145,6 +145,32 @@ select,input[type=text]{
   font-family:var(--mono);font-size:11.5px;padding:9px 8px;border-radius:2px;
 }
 
+/* min position live */
+.posknapp a{
+  display:flex!important;align-items:center;justify-content:center;
+  width:34px!important;height:34px!important;line-height:34px!important;cursor:pointer;
+}
+.posknapp svg{width:18px;height:18px;display:block}
+.posknapp a.pa{color:#5AB0FF!important}
+.posknapp a.folj{background:#1F3A52!important;color:#8FCBFF!important}
+.posknapp a.soker svg{animation:soker 1.2s linear infinite}
+@keyframes soker{to{transform:rotate(360deg)}}
+.minpos{position:relative;width:18px;height:18px}
+.minpos i{
+  position:absolute;inset:3px;border-radius:50%;background:#2F8CFF;
+  border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);
+}
+.minpos b{
+  position:absolute;inset:-6px;border-radius:50%;background:rgba(47,140,255,.35);
+  animation:puls 2s ease-out infinite;
+}
+@keyframes puls{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.4);opacity:0}}
+.posfel{
+  background:rgba(20,26,22,.92);border:1px solid var(--rust);border-radius:2px;
+  color:var(--lichen);font-family:var(--mono);font-size:10.5px;line-height:1.5;
+  padding:8px 10px;max-width:220px;
+}
+
 @media (min-width:900px){
   body{flex-direction:row-reverse}
   #map{flex:1 1 62%}
@@ -381,6 +407,99 @@ let etikettLager = null;
 })();
 
 const lager = L.layerGroup().addTo(map);
+
+/* ---------- min position, live ---------- */
+// Knappen under zoomknapparna har tre lägen:
+//   av -> på och följer (kartan centreras på dig) -> på utan att följa -> av.
+// Drar man i kartan slutar den följa men pricken visas fortfarande.
+const live = { id:null, prick:null, ring:null, folj:false, forsta:true, felruta:null };
+
+const PosKnapp = L.Control.extend({
+  options:{ position:'topleft' },
+  onAdd(){
+    const d = L.DomUtil.create('div', 'leaflet-bar leaflet-control posknapp');
+    const a = L.DomUtil.create('a', '', d);
+    a.href = '#'; a.title = 'Visa min position'; a.setAttribute('role', 'button');
+    a.setAttribute('aria-label', 'Visa min position');
+    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>';
+    L.DomEvent.disableClickPropagation(d);
+    L.DomEvent.on(a, 'click', e => { L.DomEvent.preventDefault(e); vaxlaLive(); });
+    live.knapp = a;
+    return d;
+  }
+});
+map.addControl(new PosKnapp());
+
+function visaKnapplage(){
+  const a = live.knapp;
+  a.classList.toggle('pa', live.id !== null);
+  a.classList.toggle('folj', live.id !== null && live.folj);
+  a.classList.toggle('soker', live.id !== null && !live.prick);
+  a.title = live.id === null ? 'Visa min position' : live.folj ? 'Sluta följa' : 'Dölj min position';
+}
+
+function vaxlaLive(){
+  if (live.id === null){
+    if (!navigator.geolocation){ visaPosfel('Den här webbläsaren kan inte visa position.'); return; }
+    live.folj = true; live.forsta = true;
+    live.id = navigator.geolocation.watchPosition(nyPosition, posFel,
+      { enableHighAccuracy:true, maximumAge:5000, timeout:20000 });
+    if (live.prick) map.setView(live.prick.getLatLng(), Math.max(map.getZoom(), 13));
+  } else if (live.folj){
+    live.folj = false;
+  } else {
+    navigator.geolocation.clearWatch(live.id);
+    live.id = null;
+    if (live.prick){ map.removeLayer(live.prick); map.removeLayer(live.ring); live.prick = live.ring = null; }
+  }
+  doljPosfel();
+  visaKnapplage();
+}
+
+function nyPosition(pos){
+  const ll = [pos.coords.latitude, pos.coords.longitude];
+  const r = pos.coords.accuracy;
+  if (!live.prick){
+    live.ring = L.circle(ll, { radius:r, color:'#2F8CFF', weight:1, opacity:.6, fillColor:'#2F8CFF',
+      fillOpacity:.12, interactive:false }).addTo(map);
+    live.prick = L.marker(ll, { icon:L.divIcon({ className:'', html:'<div class="minpos"><b></b><i></i></div>',
+      iconSize:[18,18], iconAnchor:[9,9] }), keyboard:false, zIndexOffset:1000 }).addTo(map);
+  } else {
+    live.prick.setLatLng(ll); live.ring.setLatLng(ll); live.ring.setRadius(r);
+  }
+  live.prick.bindPopup('<b>Du är här</b><span class="pm">±' + Math.round(r) + ' m</span>' +
+    '<button class="copycoord" data-copy="' + ll[0].toFixed(6) + ', ' + ll[1].toFixed(6) + '">' +
+    ll[0].toFixed(6) + ', ' + ll[1].toFixed(6) + ' — kopiera</button>');
+  if (live.folj){
+    if (live.forsta) map.setView(ll, Math.max(map.getZoom(), 13));
+    else map.panTo(ll, { animate:true });
+  }
+  live.forsta = false;
+  doljPosfel();
+  visaKnapplage();
+}
+
+function posFel(e){
+  const text = e.code === 1
+    ? 'Appen fick inte se din position. Tillåt plats för Safari under Inställningar → Integritet → Platstjänster, och svara Tillåt när sidan frågar.'
+    : e.code === 3 ? 'Ingen position ännu. Försöker igen…' : 'Positionen kunde inte hämtas just nu.';
+  visaPosfel(text);
+  if (e.code === 1){ navigator.geolocation.clearWatch(live.id); live.id = null; visaKnapplage(); }
+}
+
+function visaPosfel(text){
+  if (!live.felruta){
+    live.felruta = L.control({ position:'topleft' });
+    live.felruta.onAdd = () => L.DomUtil.create('div', 'posfel');
+    live.felruta.addTo(map);
+  }
+  live.felruta.getContainer().textContent = text;
+}
+function doljPosfel(){ if (live.felruta){ live.felruta.remove(); live.felruta = null; } }
+
+// Drar man själv i kartan slutar den följa med.
+map.on('dragstart', () => { if (live.id !== null && live.folj){ live.folj = false; visaKnapplage(); } });
 let refMarker = null;
 
 function fargAvPoang(s){
