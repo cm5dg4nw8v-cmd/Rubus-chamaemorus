@@ -141,8 +141,80 @@ def undersok_zip(url):
     return {"url": url, "mb": round(len(r.content) / 1e6, 1), "filer": namn[:50], "skikt": skikt}
 
 
+KATALOG = "https://ext-geodatakatalog.lansstyrelsen.se/GeodataKatalogen/srv"
+SOKORD = ["våtmarksinventering", "VMI", "Våtmarksinventeringen"]
+FELSOK = []  # råa svar som hjälper oss förstå vad som gick fel
+
+
+def katalog_lankar():
+    """Söker i länsstyrelsernas geodatakatalog (GeoNetwork) efter VMI-poster.
+
+    Provar både CSW och GeoNetworks sök-API, eftersom vi inte vet vilket som
+    är öppet. Returnerar alla URL:er som förekommer i träffarna.
+    """
+    texter = []
+    for ord_ in SOKORD:
+        try:
+            r = S.get(f"{KATALOG}/swe/csw", timeout=90, params={
+                "service": "CSW", "version": "2.0.2", "request": "GetRecords",
+                "typeNames": "csw:Record", "resultType": "results", "elementSetName": "full",
+                "constraintLanguage": "CQL_TEXT", "constraint_language_version": "1.1.0",
+                "constraint": f"AnyText like '%{ord_}%'", "maxRecords": "200"})
+            FELSOK.append(f"CSW '{ord_}': HTTP {r.status_code}, {len(r.text)} tecken: {r.text[:300]!r}")
+            texter.append(r.text)
+        except requests.RequestException as e:
+            FELSOK.append(f"CSW '{ord_}': {e}")
+        try:
+            r = S.post(f"{KATALOG}/api/search/records/_search", timeout=90,
+                       headers={"Accept": "application/json", "Content-Type": "application/json"},
+                       json={"from": 0, "size": 200, "query": {"query_string": {"query": ord_}}})
+            FELSOK.append(f"Sök-API '{ord_}': HTTP {r.status_code}, {len(r.text)} tecken: {r.text[:300]!r}")
+            texter.append(r.text)
+        except requests.RequestException as e:
+            FELSOK.append(f"Sök-API '{ord_}': {e}")
+    urls = set()
+    for t in texter:
+        urls.update(re.findall(r"https?://[^\s\"'<>\\]+", t.replace("&amp;", "&")))
+    return sorted(urls)
+
+
+def gissade_lankar(kod):
+    """Västernorrlands fil heter Lsty.LstY_vatmark_vmi_yta.zip; prova samma mönster."""
+    p = LST_PREFIX[kod]
+    stor = "Lst" + kod.upper()
+    namn = [f"{p.capitalize()}.{stor}_vatmark_vmi_yta", f"{p.capitalize()}.{stor}_vmi_yta",
+            f"{p.capitalize()}.{stor}_vatmark_vmi", f"{p.capitalize()}.{stor}_vmi",
+            f"{p.capitalize()}.Vatmarksinventering", f"{p.capitalize()}.vatmarksinventering",
+            f"{p.capitalize()}.{stor}_Vatmarksinventering"]
+    hittade = []
+    for n in namn:
+        for url in (f"https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/{n}.zip",):
+            try:
+                r = S.head(url, timeout=30, allow_redirects=True)
+                if r.status_code == 200:
+                    hittade.append(url)
+            except requests.RequestException:
+                pass
+        atom = f"https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_{n}.xml"
+        try:
+            r = S.get(atom, timeout=30)
+            if r.status_code == 200 and "<feed" in r.text:
+                hittade += re.findall(r'href="([^"]+\.zip)"', r.text)
+        except requests.RequestException:
+            pass
+    return hittade
+
+
 def main():
     rapport = {}
+    katalog = katalog_lankar()
+    print(f"Geodatakatalogen gav {len(katalog)} länkar")
+    atomer = [u for u in katalog if "/ATOM/" in u and u.lower().endswith(".xml")]
+    zippar = [u for u in katalog if u.lower().endswith(".zip")]
+    for a in atomer:
+        zippar += [urljoin(a, z) for z in atom_lankar(a)]
+    zippar = sorted(set(zippar))
+    print(f"  varav {len(atomer)} ATOM-flöden och {len(zippar)} zip-filer")
     for kod, mapp in LAN.items():
         print(f"\n== {kod} ({mapp})")
         kandidater = []
@@ -154,16 +226,14 @@ def main():
             elif re.search(r"\.(gpkg|xlsx?|mdb|accdb|csv)$", f, re.I):
                 kandidater.append(f)
 
-        # 2. Länsstyrelsernas ATOM- och ShapeExport-kataloger
-        for kat in LST_KATALOGER:
-            for f in lista(kat):
-                n = f.rsplit("/", 1)[-1].lower()
-                if n.startswith(LST_PREFIX[kod] + ".") or n.startswith("atom_" + LST_PREFIX[kod] + "."):
-                    if NYCKELORD.search(n):
-                        if n.endswith(".xml"):
-                            kandidater += atom_lankar(f)
-                        else:
-                            kandidater.append(f)
+        # 2. Länsstyrelsernas filer, funna via geodatakatalogen
+        for z in zippar:
+            n = z.rsplit("/", 1)[-1].lower()
+            if n.startswith(LST_PREFIX[kod] + ".") and NYCKELORD.search(n):
+                kandidater.append(z)
+
+        # 3. Gissade filnamn efter Västernorrlands mönster
+        kandidater += gissade_lankar(kod)
 
         kandidater = sorted(set(kandidater))
         print(f"  {len(kandidater)} kandidater")
@@ -180,6 +250,8 @@ def main():
     # Läsbar sammanfattning på körningens sida i GitHub
     rader = ["# VMI-källor som hittades\n"]
     for kod, lista_ in rapport.items():
+        if kod.startswith("_"):
+            continue
         rader.append(f"## {kod}\n")
         if not lista_:
             rader.append("_Inga kandidater hittades._\n")
@@ -191,6 +263,13 @@ def main():
                 else:
                     rader.append(f"  - `{s['fil']}` ({s['geometri']}, {s['antal']} st): {', '.join(s['falt'])}")
         rader.append("")
+    rader.append("## Alla VMI-relaterade länkar i geodatakatalogen\n")
+    rader += [f"- `{u}`" for u in katalog if NYCKELORD.search(u)][:100] or ["_Inga._"]
+    rader.append("\n## Felsökning\n")
+    rader += [f"- {t}" for t in FELSOK]
+    rapport["_katalog"] = katalog
+    rapport["_felsok"] = FELSOK
+    (HAR / "discovered.json").write_text(json.dumps(rapport, ensure_ascii=False, indent=1))
     text = "\n".join(rader)
     print(text)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
