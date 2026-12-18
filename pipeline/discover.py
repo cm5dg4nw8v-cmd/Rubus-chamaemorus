@@ -222,8 +222,60 @@ def undersok_xlsx(url):
         return {"url": url, "fel": str(e)}
 
 
+ARCGIS = ["https://ext-geodata-lokala-visning.lansstyrelsen.se/arcgis/rest/services",
+          "https://ext-geodata.lansstyrelsen.se/arcgis/rest/services"]
+
+
+def arcgis_lager():
+    """Letar VMI-lager i länsstyrelsernas ArcGIS-tjänster och listar deras fält."""
+    hittade = []
+    for bas in ARCGIS:
+        try:
+            rot = S.get(bas, params={"f": "json"}, timeout=60).json()
+        except Exception as e:  # noqa: BLE001
+            FELSOK.append(f"ArcGIS {bas}: {e}")
+            continue
+        mappar = [m for m in rot.get("folders", []) if re.match(r"lst(w|x|y|z|ac|bd)\b", m, re.I)]
+        FELSOK.append(f"ArcGIS {bas}: mappar {rot.get('folders', [])[:40]}")
+        for m in mappar:
+            try:
+                tj = S.get(f"{bas}/{m}", params={"f": "json"}, timeout=60).json().get("services", [])
+            except Exception as e:  # noqa: BLE001
+                FELSOK.append(f"ArcGIS {m}: {e}")
+                continue
+            for t in tj:
+                url = f"{bas}/{t['name']}/{t['type']}"
+                try:
+                    info = S.get(url, params={"f": "json"}, timeout=60).json()
+                except Exception:  # noqa: BLE001
+                    continue
+                for lager in info.get("layers", []):
+                    if not NYCKELORD.search(lager.get("name", "")):
+                        continue
+                    lurl = f"{url}/{lager['id']}"
+                    try:
+                        li = S.get(lurl, params={"f": "json"}, timeout=60).json()
+                        antal = S.get(f"{lurl}/query", timeout=60,
+                                      params={"where": "1=1", "returnCountOnly": "true", "f": "json"}).json().get("count")
+                        ex = S.get(f"{lurl}/query", timeout=60,
+                                   params={"where": "1=1", "outFields": "*", "returnGeometry": "false",
+                                           "resultRecordCount": 2, "f": "json"}).json()
+                        exempel = [f.get("attributes") for f in ex.get("features", [])]
+                    except Exception as e:  # noqa: BLE001
+                        li, antal, exempel = {}, None, [str(e)]
+                    hittade.append({"url": lurl, "namn": lager["name"], "antal": antal,
+                                    "falt": [f["name"] for f in li.get("fields", []) or []],
+                                    "exempel": json.loads(json.dumps(exempel, default=str))})
+    return hittade
+
+
 def main():
     rapport = {}
+    try:
+        rapport["_arcgis"] = arcgis_lager()
+    except Exception as e:  # noqa: BLE001
+        FELSOK.append(f"ArcGIS: {e}")
+        rapport["_arcgis"] = []
     katalog = katalog_lankar()
     print(f"Geodatakatalogen gav {len(katalog)} länkar")
     atomer = [u for u in katalog if "/ATOM/" in u and u.lower().endswith(".xml")]
@@ -284,6 +336,9 @@ def main():
         rader.append("")
     rader.append("## Alla VMI-relaterade länkar i geodatakatalogen\n")
     rader += [f"- `{u}`" for u in katalog if NYCKELORD.search(u)][:100] or ["_Inga._"]
+    rader.append("\n## VMI-lager i länsstyrelsernas ArcGIS-tjänster\n")
+    for l in rapport.get("_arcgis", []):
+        rader.append(f"- `{l['url']}` {l['namn']} ({l['antal']} st): {', '.join(l['falt'])}")
     rader.append("\n## Felsökning\n")
     rader += [f"- {t}" for t in FELSOK]
     rapport["_katalog"] = katalog
