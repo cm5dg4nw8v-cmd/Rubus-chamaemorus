@@ -6,10 +6,15 @@ Hjortronskannern: en karta som hittar lovande hjortronmyrar norr om Dalälven. D
 
 | Sökväg | Vad det är |
 | --- | --- |
-| `hjortronskannern.html` | Appen. Den nuvarande versionen täcker bara Hälsingland, med datan inbäddad. |
+| `index.html` | Appen. Den laddar myrdatan för de län som ligger inom sökradien. |
+| `hjortronskannern.html` | Den gamla Hälsinglandsversionen med inbäddad data. Den fungerar även som fil, utan webbserver. |
 | `data/` | En datafil per län (`W.json`, `X.json` …) och `index.json`. Filerna skapas av datapipelinen. |
 | `pipeline/` | Python-skript som hämtar och bearbetar VMI. |
 | `.github/workflows/vmi-data.yml` | GitHub Actions-flödet som kör pipelinen. |
+
+## Poängen när myrtypen saknas
+
+Myrtypen väger 38 % av poängen. Saknas den räknas den inte med, och de andra faktorerna får dela på dess vikt. Likhetskriteriet jämför då naturvärdesklass i stället för myrtyp. Poäng från myrar med och utan känd typ är därför inte helt jämförbara.
 
 ## Så uppdateras datan
 

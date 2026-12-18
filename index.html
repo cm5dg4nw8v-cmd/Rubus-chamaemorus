@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Hjortronskannern — norr om Dalälven</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --peat:#141A16;
+  --peat-2:#1D2520;
+  --peat-3:#28322B;
+  --lichen:#C7D0C2;
+  --lichen-dim:#8B968A;
+  --pool:#4E8C86;
+  --amber:#DC9A2E;
+  --amber-hi:#F0B855;
+  --rust:#A9553C;
+  --line:rgba(199,208,194,.14);
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:var(--peat);color:var(--lichen);
+  font-family:var(--sans);font-size:15px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;height:100dvh;overflow:hidden;
+}
+#map{flex:1 1 46%;min-height:180px;background:var(--peat-2);z-index:1}
+.leaflet-container{background:var(--peat-2);font-family:var(--sans)}
+.leaflet-control-attribution{background:rgba(20,26,22,.8)!important;color:var(--lichen-dim)!important;font-size:9px!important}
+.leaflet-control-attribution a{color:var(--lichen-dim)!important}
+.leaflet-bar a{background:var(--peat-2);color:var(--lichen);border-color:var(--line)}
+.leaflet-bar a:hover{background:var(--peat-3);color:#fff}
+.leaflet-control-layers{
+  background:rgba(20,26,22,.92)!important;
+  border:1px solid var(--line)!important;
+  border-radius:2px!important;
+  color:var(--lichen);
+  font-family:var(--mono);font-size:11.5px;
+}
+.leaflet-control-layers-expanded{padding:8px 10px}
+.leaflet-control-layers label{margin:3px 0;display:block}
+.leaflet-control-layers-separator{border-top:1px solid var(--line)}
+.tilewarn{
+  background:rgba(20,26,22,.92);border:1px solid var(--rust);border-radius:2px;
+  color:var(--lichen);font-family:var(--mono);font-size:10.5px;line-height:1.5;
+  padding:8px 10px;max-width:200px;margin-top:6px;
+}
+
+.panel{
+  flex:1 1 54%;
+  display:flex;flex-direction:column;
+  border-top:1px solid var(--line);
+  background:var(--peat);
+  min-height:0;
+}
+.bar{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;border-bottom:1px solid var(--line);
+  flex:none;
+}
+.brand{font-family:var(--mono);font-weight:600;font-size:13px;letter-spacing:.02em;color:#EAF0E6;white-space:nowrap}
+.brand em{font-style:normal;color:var(--amber)}
+.count{font-family:var(--mono);font-size:11px;color:var(--lichen-dim);margin-left:auto;white-space:nowrap}
+.iconbtn{
+  background:transparent;border:1px solid var(--line);color:var(--lichen);
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  padding:7px 10px;border-radius:2px;cursor:pointer;flex:none;
+}
+.iconbtn[aria-expanded="true"]{background:var(--peat-3);color:#EAF0E6}
+.iconbtn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--pool);outline-offset:2px}
+
+.controls{
+  padding:4px 14px 14px;border-bottom:1px solid var(--line);
+  flex:none;overflow-y:auto;max-height:52vh;
+}
+.controls[hidden]{display:none}
+.ctl-label{
+  font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--pool);margin:16px 0 8px;
+}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+select,input[type=text]{
+  background:var(--peat-2);border:1px solid var(--line);color:var(--lichen);
+  font-family:var(--mono);font-size:13px;padding:10px;border-radius:2px;width:100%;
+}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  background:var(--peat-2);border:1px solid var(--line);color:var(--lichen-dim);
+  font-family:var(--mono);font-size:11px;padding:7px 10px;border-radius:2px;cursor:pointer;
+}
+.chip[aria-pressed="true"]{background:var(--peat-3);border-color:var(--pool);color:#EAF0E6}
+.slider-row{display:flex;align-items:center;gap:12px;margin-top:4px}
+.slider-row input[type=range]{flex:1;accent-color:var(--amber)}
+.slider-val{font-family:var(--mono);font-size:12px;color:var(--amber);min-width:74px;text-align:right}
+.refnote{font-family:var(--mono);font-size:11px;color:var(--lichen-dim);margin-top:8px;line-height:1.5}
+
+.list{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
+.item{
+  padding:13px 14px;border-bottom:1px solid var(--line);cursor:pointer;
+  display:block;width:100%;text-align:left;background:transparent;border-left:0;border-right:0;border-top:0;
+  color:inherit;font:inherit;
+}
+.item:active,.item.sel{background:var(--peat-2)}
+.item.sel{box-shadow:inset 3px 0 0 var(--amber)}
+.item-top{display:flex;align-items:baseline;gap:10px}
+.rank{font-family:var(--mono);font-size:11px;color:var(--lichen-dim);min-width:22px;flex:none}
+.iname{font-weight:500;font-size:14.5px;color:#EAF0E6;flex:1;line-height:1.3}
+.score{font-family:var(--mono);font-size:15px;font-weight:600;color:var(--amber);flex:none}
+.meta{font-family:var(--mono);font-size:11.5px;color:var(--lichen-dim);margin:5px 0 0 32px;line-height:1.5}
+
+/* signaturelement: myrprofil — faktorerna som ett borrkärneband */
+.core{display:flex;height:7px;margin:8px 0 0 32px;gap:1px;border-radius:1px;overflow:hidden}
+.core span{display:block;height:100%}
+.core-legend{
+  display:flex;gap:12px;margin:6px 0 0 32px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--lichen-dim);
+  text-transform:uppercase;flex-wrap:wrap;
+}
+.core-legend i{font-style:normal;display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:1px;vertical-align:baseline}
+
+.empty{padding:36px 20px;text-align:center;color:var(--lichen-dim);font-size:14px}
+.empty strong{display:block;color:#EAF0E6;font-weight:500;margin-bottom:6px;font-size:15px}
+
+.leaflet-popup-content-wrapper{background:var(--peat-2);color:var(--lichen);border-radius:2px;border:1px solid var(--line)}
+.leaflet-popup-tip{background:var(--peat-2)}
+.leaflet-popup-content{margin:12px 14px;font-size:13px;line-height:1.5}
+.leaflet-popup-content b{color:#EAF0E6;font-size:14px}
+.leaflet-popup-content .pm{font-family:var(--mono);font-size:11.5px;color:var(--lichen-dim);display:block;margin-top:5px}
+.leaflet-popup-content a{color:var(--amber);font-family:var(--mono);font-size:11.5px;text-decoration:none;border-bottom:1px solid rgba(220,154,46,.4);display:inline-block;margin-top:9px}
+.leaflet-popup-close-button{color:var(--lichen-dim)!important}
+.copycoord{
+  display:block;width:100%;margin-top:10px;
+  background:var(--peat-3);border:1px solid var(--line);color:var(--lichen);
+  font-family:var(--mono);font-size:11.5px;padding:9px 8px;border-radius:2px;cursor:pointer;
+}
+.copycoord:active{background:var(--peat)}
+.coordfield{
+  display:block;width:100%;margin-top:10px;
+  background:var(--peat-3);border:1px solid var(--pool);color:#EAF0E6;
+  font-family:var(--mono);font-size:11.5px;padding:9px 8px;border-radius:2px;
+}
+
+@media (min-width:900px){
+  body{flex-direction:row-reverse}
+  #map{flex:1 1 62%}
+  .panel{flex:0 0 400px;border-top:0;border-right:1px solid var(--line)}
+  .controls{max-height:none}
+}
+</style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<div class="panel">
+  <div class="bar">
+    <span class="brand">HJORTRON<em>SKANNERN</em></span>
+    <span class="count" id="count">—</span>
+    <button class="iconbtn" id="toggle" aria-expanded="false" aria-controls="controls">Filter</button>
+  </div>
+
+  <div class="controls" id="controls" hidden>
+    <div class="ctl-label">Utgångspunkt</div>
+    <input type="text" id="origin" value="61.6455652, 16.4700729" inputmode="decimal" aria-label="Latitud och longitud för utgångspunkt">
+    <div class="row" style="margin-top:8px">
+      <button class="iconbtn" id="useloc" style="flex:1">Min position</button>
+      <button class="iconbtn" id="usecenter" style="flex:1">Kartans mitt</button>
+    </div>
+    <div class="refnote" id="refnote"></div>
+
+    <div class="ctl-label">Avstånd</div>
+    <div class="slider-row">
+      <input type="range" id="radius" min="5" max="120" step="5" value="30" aria-label="Sökradie i kilometer">
+      <span class="slider-val" id="radius-val">30 km</span>
+    </div>
+
+    <div class="ctl-label">Minsta storlek</div>
+    <div class="slider-row">
+      <input type="range" id="minha" min="0" max="200" step="5" value="10" aria-label="Minsta areal i hektar">
+      <span class="slider-val" id="minha-val">10 ha</span>
+    </div>
+
+    <div class="ctl-label">Myrtyper</div>
+    <div class="chips" id="typechips"></div>
+
+    <div class="ctl-label">Län</div>
+    <select id="lan">
+      <option value="">Alla län</option>
+    </select>
+
+    <div id="kommunrad" hidden>
+      <div class="ctl-label">Kommun</div>
+      <select id="kommun">
+        <option value="">Alla kommuner</option>
+      </select>
+    </div>
+
+    <div class="ctl-label">Sortering</div>
+    <div class="chips">
+      <button class="chip" data-sort="score" aria-pressed="true">Poäng</button>
+      <button class="chip" data-sort="dist" aria-pressed="false">Avstånd</button>
+      <button class="chip" data-sort="ha" aria-pressed="false">Storlek</button>
+    </div>
+  </div>
+
+  <div class="list" id="list"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+/* ---------- kunskapsmodell ---------- */
+
+// Hur väl myrtypen brukar bära hjortron. Mossar och blandmyrar är näringsfattiga
+// och sphagnumdominerade — där trivs hjortron. Rikare kärr och stränder gör det inte.
+const TYP = {
+  "Svagt välvd mosse":1.00,"Koncentrisk mosse":1.00,"Excentrisk mosse":1.00,
+  "Platåformigt välvd mosse":1.00,"Mossekomplex":0.95,"Sluttande mosse":0.92,
+  "Obestämbar mosse":0.85,
+  "Blandmyr av mosaiktyp":0.95,"Strängblandmyr":0.90,"Blandmyrkomplex":0.90,
+  "Myrkomplex":0.80,
+  "Topogent kärr":0.58,"Kärrkomplex":0.58,"Obestämbar myr":0.55,
+  "Våtmarkskomplex":0.48,"Soligent kärr":0.42,
+  "Sumpskog":0.33,"Obestämbar våtmark":0.33,"Övrig våtmark":0.30,
+  "Limnogent strandkomplex":0.18,"Sjöstrand":0.14,"Strand vid vattendrag":0.14,
+  "Bevuxen sjö":0.10,"Marint våtmarkskomplex":0.05,"Marint strandkomplex":0.05
+};
+const TYPFAMILJ = t => /mosse/i.test(t) ? "mosse" : /blandmyr/i.test(t) ? "blandmyr"
+  : /kärr/i.test(t) ? "kärr" : /myr/i.test(t) ? "myr" : "annat";
+
+// Naturvärdesklassen speglar hur opåverkad myren är. Dikad och dränerad myr
+// hamnar lågt — och torrlagd myr ger inga hjortron.
+const KLASS = {1:1.00, 2:0.85, 3:0.60, 4:0.32, 0:0.50};
+const KLASSNAMN = {1:"Mycket högt naturvärde",2:"Högt naturvärde",3:"Vissa naturvärden",4:"Låga naturvärden",0:"Okänt"};
+
+function storleksPoang(ha){
+  if (ha < 3) return 0.25;
+  if (ha < 20) return 0.25 + 0.55*(ha-3)/17;
+  if (ha <= 400) return 1.0;
+  if (ha <= 1500) return 0.88;
+  return 0.75;
+}
+
+// Kantindex: omkrets jämfört med en cirkel av samma area. Flikiga myrar har mer
+// laggkant och mosaik, och kanten bär oftare bär än den blöta mittytan.
+function kantPoang(ha, perimeter){
+  if (!ha || !perimeter) return 0.5;
+  const a = ha*10000;
+  const si = perimeter / (2*Math.sqrt(Math.PI*a));
+  return Math.max(0, Math.min(1, (si - 1.15) / 1.35));
+}
+
+const VIKTER = {typ:38, klass:22, storlek:14, kant:14, likhet:12};
+const FARG = {typ:"#DC9A2E", klass:"#4E8C86", storlek:"#8B968A", kant:"#A9553C", likhet:"#6E7F5E"};
+const ETIKETT = {typ:"Myrtyp", klass:"Naturvärde", storlek:"Storlek", kant:"Kantrikedom", likhet:"Likhet"};
+
+let REFERENS = null;
+
+function likhetsPoang(p){
+  if (!REFERENS) return 0.5;
+  let s;
+  if (p.t && REFERENS.t){
+    s = p.t === REFERENS.t ? 1.0 : TYPFAMILJ(p.t) === TYPFAMILJ(REFERENS.t) ? 0.7 : 0.3;
+  } else {
+    // Utan myrtyp jämför vi naturvärdesklassen i stället.
+    const steg = (p.k && REFERENS.k) ? Math.abs(p.k - REFERENS.k) : 2;
+    s = steg === 0 ? 0.9 : steg === 1 ? 0.65 : 0.4;
+  }
+  const kvot = Math.min(p.ha, REFERENS.ha) / Math.max(p.ha, REFERENS.ha, 1);
+  return Math.max(0, Math.min(1, s*0.75 + kvot*0.25));
+}
+
+function poangsatt(p){
+  // Saknas myrtyp räknas den inte alls, och de andra faktorerna får dela på dess vikt.
+  const d = {
+    typ: p.t ? (TYP[p.t] ?? 0.4) : null,
+    klass: KLASS[p.k] ?? 0.5,
+    storlek: storleksPoang(p.ha),
+    kant: kantPoang(p.ha, p.pe),
+    likhet: likhetsPoang(p)
+  };
+  let sum = 0, max = 0;
+  for (const k in VIKTER){ if (d[k] === null) continue; sum += d[k]*VIKTER[k]; max += VIKTER[k]; }
+  return { total: Math.round(100*sum/max), delar: d, max };
+}
+
+/* ---------- karta ---------- */
+
+const map = L.map('map', { preferCanvas:true, zoomControl:true, attributionControl:true })
+  .setView([61.6456, 16.4701], 10);
+
+const satellit = L.tileLayer(
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  { maxZoom:18, attribution:'Esri, Maxar · VMI © Naturvårdsverket' }).addTo(map);
+
+// Brickleverantörer blockerar inbäddade sidor olika hårt, och vilka som svarar
+// går bara att avgöra på plats. Vi provar en bricka från var och en och visar
+// bara dem som kommer fram.
+const KANDIDATER = {
+  bas: [
+    { namn:'Vägkarta',
+      url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+      prov:'https://a.basemaps.cartocdn.com/rastertiles/voyager/10/558/287.png',
+      opt:{ maxZoom:19, subdomains:'abcd', attribution:'© CARTO, © OpenStreetMap · VMI © Naturvårdsverket' } },
+    { namn:'Vägkarta (OSM)',
+      url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      prov:'https://tile.openstreetmap.org/10/558/287.png',
+      opt:{ maxZoom:18, attribution:'© OpenStreetMap · VMI © Naturvårdsverket' } },
+    { namn:'Topografisk',
+      url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+      prov:'https://a.tile.opentopomap.org/10/558/287.png',
+      opt:{ maxZoom:17, subdomains:'abc', attribution:'OpenTopoMap (CC-BY-SA) · VMI © Naturvårdsverket' } },
+    { namn:'Terräng',
+      url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+      prov:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/10/287/558',
+      opt:{ maxZoom:18, attribution:'Esri · VMI © Naturvårdsverket' } }
+  ],
+  etikett: [
+    { namn:'Ortsnamn och vägar',
+      url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png',
+      prov:'https://a.basemaps.cartocdn.com/rastertiles/voyager_only_labels/10/558/287.png',
+      opt:{ maxZoom:19, subdomains:'abcd' } },
+    { namn:'Ortsnamn och vägar',
+      url:'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+      prov:'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/10/287/558',
+      opt:{ maxZoom:18 } }
+  ]
+};
+
+function provaBricka(url){
+  return new Promise(klar => {
+    const img = new Image();
+    const timer = setTimeout(() => { img.src = ''; klar(false); }, 7000);
+    img.onload  = () => { clearTimeout(timer); klar(img.naturalWidth > 1); };
+    img.onerror = () => { clearTimeout(timer); klar(false); };
+    img.src = url;
+  });
+}
+
+let etikettLager = null;
+
+(async function byggLagerval(){
+  const baser = { 'Satellit': satellit };
+  for (const k of KANDIDATER.bas){
+    if (await provaBricka(k.prov)){
+      baser[k.namn] = L.tileLayer(k.url, k.opt);
+    }
+  }
+  const overlays = {};
+  for (const k of KANDIDATER.etikett){
+    if (await provaBricka(k.prov)){
+      etikettLager = L.tileLayer(k.url, Object.assign({ opacity:.95 }, k.opt));
+      overlays[k.namn] = etikettLager;
+      etikettLager.addTo(map);
+      break;
+    }
+  }
+
+  L.control.layers(baser, overlays, { position:'topright', collapsed:false }).addTo(map);
+
+  if (Object.keys(baser).length === 1 && !etikettLager){
+    const varning = L.control({ position:'topright' });
+    varning.onAdd = () => {
+      const d = L.DomUtil.create('div','tilewarn');
+      d.innerHTML = 'Endast satellitbild kommer fram just nu. Prova att ladda om sidan.';
+      return d;
+    };
+    varning.addTo(map);
+  }
+
+  // Etiketterna behövs inte ovanpå kartor som redan har egen text.
+  map.on('baselayerchange', e => {
+    if (!etikettLager) return;
+    if (e.layer === satellit){ if (!map.hasLayer(etikettLager)) map.addLayer(etikettLager); }
+    else if (map.hasLayer(etikettLager)) map.removeLayer(etikettLager);
+  });
+})();
+
+const lager = L.layerGroup().addTo(map);
+let refMarker = null;
+
+function fargAvPoang(s){
+  if (s >= 78) return '#F0B855';
+  if (s >= 66) return '#DC9A2E';
+  if (s >= 54) return '#A98A4E';
+  if (s >= 42) return '#6E7F5E';
+  return '#4A574C';
+}
+
+/* ---------- tillstånd ---------- */
+
+const state = {
+  origin: [61.6455652, 16.4700729],
+  radius: 30,
+  minha: 10,
+  typer: new Set(),
+  kommun: "",
+  lan: "",
+  sort: "score",
+  vald: null
+};
+
+/* ---------- data, ett län i taget ---------- */
+
+let objekt = [];
+let LANINDEX = [];
+const laddade = {};      // länskod -> true när filen är inläst
+const pagaende = {};     // länskod -> pågående hämtning
+
+async function laddaIndex(){
+  const r = await fetch('data/index.json', { cache:'no-cache' });
+  if (!r.ok) throw new Error('index ' + r.status);
+  LANINDEX = (await r.json()).lan;
+  byggLanval();
+}
+
+function laddaLan(kod){
+  if (laddade[kod]) return Promise.resolve();
+  if (pagaende[kod]) return pagaende[kod];
+  const info = LANINDEX.find(l => l.lan === kod);
+  pagaende[kod] = fetch('data/' + info.fil).then(r => {
+    if (!r.ok) throw new Error(info.fil + ' ' + r.status);
+    return r.json();
+  }).then(d => {
+    for (const f of d.features){
+      f.properties.n = snyggtNamn(f.properties.n);
+      objekt.push({ p:f.properties, latlngs:f.geometry.coordinates.map(r => r.map(c => [c[1], c[0]])) });
+    }
+    laddade[kod] = true;
+    byggFilterval();
+  });
+  return pagaende[kod];
+}
+
+// Många myrnamn i VMI är skrivna med versaler ("STORMYRAN 10 KM ONO UNDERSVIK")
+// och några har felkodade å/ä/ö. Gör dem lättare att läsa.
+function snyggtNamn(n){
+  n = String(n || '').replace(/õ/g, 'ä').replace(/Õ/g, 'ä');
+  if (n !== n.toUpperCase()) return n;
+  return n.toLowerCase().split(' ').map((o, i) => {
+    if (/^(n|s|o|v){1,3}$/.test(o) && i > 0) return o.toUpperCase();
+    if (i > 0 && /^(km|m|fl|mfl|vid|i|och|av|runt|längs|mellan|nära|på|vid|k:a|ka|kyrka|n:a|s:a|ö:a|v:a)$/.test(o)) return o;
+    return o.charAt(0).toUpperCase() + o.slice(1);
+  }).join(' ');
+}
+
+// Län vars myrar kan ligga inom sökradien från utgångspunkten.
+function lanInomRadie(){
+  const [lat, lon] = state.origin;
+  const dLat = state.radius / 111, dLon = state.radius / (111 * Math.cos(lat * Math.PI/180));
+  return LANINDEX.filter(l => {
+    if (state.lan && l.lan !== state.lan) return false;
+    const [x0, y0, x1, y1] = l.bbox;
+    return lon + dLon >= x0 && lon - dLon <= x1 && lat + dLat >= y0 && lat - dLat <= y1;
+  }).map(l => l.lan);
+}
+
+async function sakerstallData(){
+  const saknas = lanInomRadie().filter(k => !laddade[k]);
+  if (!saknas.length) return;
+  countEl.textContent = 'Laddar ' + saknas.map(k => LANINDEX.find(l => l.lan === k).namn).join(', ') + '…';
+  try {
+    await Promise.all(saknas.map(laddaLan));
+  } catch (e) {
+    visaDatafel(e);
+  }
+}
+
+function visaDatafel(e){
+  console.error(e);
+  listEl.innerHTML = '<div class="empty"><strong>Myrdatan kunde inte hämtas</strong>' +
+    'Appen behöver öppnas från sin webbadress (GitHub Pages), inte som en fil. Kontrollera också nätet.</div>';
+  countEl.textContent = '—';
+}
+
+// Referensmyren: det objekt som innehåller startkoordinaten.
+function hittaReferens(latlng){
+  for (const o of objekt){
+    if (punktIPolygon(latlng, o.latlngs)) return o.p;
+  }
+  return null;
+}
+function punktIPolygon(pt, ringar){
+  let inne = false;
+  for (const ring of ringar){
+    let lokal = false;
+    for (let i=0, j=ring.length-1; i<ring.length; j=i++){
+      const [yi,xi] = ring[i], [yj,xj] = ring[j];
+      if ((yi>pt[0]) !== (yj>pt[0]) && pt[1] < (xj-xi)*(pt[0]-yi)/(yj-yi)+xi) lokal = !lokal;
+    }
+    if (lokal) inne = !inne;
+  }
+  return inne;
+}
+
+function avstand(a, b){
+  const R = 6371, rad = Math.PI/180;
+  const dLat = (b[0]-a[0])*rad, dLon = (b[1]-a[1])*rad;
+  const h = Math.sin(dLat/2)**2 + Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+
+/* ---------- gränssnitt ---------- */
+
+const listEl = document.getElementById('list');
+const countEl = document.getElementById('count');
+const refnoteEl = document.getElementById('refnote');
+
+const chipsEl = document.getElementById('typechips');
+const kommunEl = document.getElementById('kommun');
+const lanEl = document.getElementById('lan');
+
+function byggLanval(){
+  LANINDEX.forEach(l => {
+    const o = document.createElement('option'); o.value = l.lan; o.textContent = l.namn; lanEl.appendChild(o);
+  });
+}
+lanEl.addEventListener('change', async () => { state.lan = lanEl.value; await sakerstallData(); rita(); });
+
+function byggFilterval(){
+  const typer = [...new Set(objekt.map(o => o.p.t))].sort((a,b) => (TYP[b]??-1)-(TYP[a]??-1));
+  chipsEl.innerHTML = '';
+  typer.forEach(byggChip);
+  const kommuner = [...new Set(objekt.map(o => o.p.ko).filter(Boolean))].sort();
+  kommunEl.innerHTML = '<option value="">Alla kommuner</option>';
+  kommuner.forEach(k => {
+    const o = document.createElement('option'); o.value = k; o.textContent = k; kommunEl.appendChild(o);
+  });
+  kommunEl.value = state.kommun;
+  document.getElementById('kommunrad').hidden = !kommuner.length;
+}
+
+function byggChip(t){
+  const b = document.createElement('button');
+  b.className = 'chip'; b.textContent = t || 'Okänd typ';
+  b.setAttribute('aria-pressed', String(state.typer.has(t)));
+  b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') === 'true';
+    b.setAttribute('aria-pressed', String(!on));
+    if (on) state.typer.delete(t); else state.typer.add(t);
+    rita();
+  });
+  chipsEl.appendChild(b);
+}
+
+kommunEl.addEventListener('change', () => { state.kommun = kommunEl.value; rita(); });
+
+document.getElementById('toggle').addEventListener('click', e => {
+  const c = document.getElementById('controls');
+  const open = c.hasAttribute('hidden');
+  if (open) c.removeAttribute('hidden'); else c.setAttribute('hidden','');
+  e.target.setAttribute('aria-expanded', String(open));
+});
+
+function bindSlider(id, key, fmt){
+  const el = document.getElementById(id), out = document.getElementById(id+'-val');
+  const upd = () => { state[key] = +el.value; out.textContent = fmt(+el.value); };
+  el.addEventListener('input', upd);
+  el.addEventListener('change', async () => { await sakerstallData(); rita(); });
+  upd();
+}
+bindSlider('radius','radius', v => v + ' km');
+bindSlider('minha','minha', v => v + ' ha');
+
+document.querySelectorAll('[data-sort]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('[data-sort]').forEach(x => x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');
+    state.sort = b.dataset.sort;
+    rita();
+  });
+});
+
+const originEl = document.getElementById('origin');
+originEl.addEventListener('change', () => {
+  const m = originEl.value.split(/[,\s]+/).map(Number).filter(n => !isNaN(n));
+  if (m.length >= 2 && m[0] > 55 && m[0] < 70 && m[1] > 10 && m[1] < 25){
+    sattOrigin([m[0], m[1]]);
+  } else {
+    originEl.value = state.origin.map(v => v.toFixed(6)).join(', ');
+  }
+});
+document.getElementById('usecenter').addEventListener('click', () => {
+  const c = map.getCenter(); sattOrigin([c.lat, c.lng]);
+});
+document.getElementById('useloc').addEventListener('click', e => {
+  if (!navigator.geolocation){ e.target.textContent = 'Ej tillgängligt'; return; }
+  e.target.textContent = 'Söker…';
+  navigator.geolocation.getCurrentPosition(
+    pos => { e.target.textContent = 'Min position'; sattOrigin([pos.coords.latitude, pos.coords.longitude]); map.setView([pos.coords.latitude, pos.coords.longitude], 11); },
+    () => { e.target.textContent = 'Nekad'; setTimeout(() => e.target.textContent = 'Min position', 2500); },
+    { enableHighAccuracy:true, timeout:10000 }
+  );
+});
+
+map.on('click', ev => { if (ev.originalEvent.shiftKey) sattOrigin([ev.latlng.lat, ev.latlng.lng]); });
+
+async function sattOrigin(ll){
+  state.origin = ll;
+  originEl.value = ll.map(v => v.toFixed(6)).join(', ');
+  await sakerstallData();
+  REFERENS = hittaReferens(ll);
+  if (refMarker) map.removeLayer(refMarker);
+  refMarker = L.circleMarker(ll, { radius:7, color:'#EAF0E6', weight:2, fillColor:'#4E8C86', fillOpacity:.9 })
+    .addTo(map).bindPopup('<b>Utgångspunkt</b>' + (REFERENS ? '<span class="pm">' + REFERENS.n + '</span>' : ''));
+  skrivReferens();
+  rita();
+}
+
+function skrivReferens(){
+  if (REFERENS){
+    refnoteEl.innerHTML = 'Referensmyr: <strong style="color:#EAF0E6">' + REFERENS.n + '</strong><br>' +
+      (REFERENS.t || 'Okänd myrtyp') + ' · ' + REFERENS.ha + ' ha · ' + KLASSNAMN[REFERENS.k] + '<br>' +
+      'Kandidater som liknar den får högre poäng.';
+  } else {
+    refnoteEl.innerHTML = 'Punkten ligger inte i något VMI-objekt. Likhetskriteriet vilar tills den gör det.';
+  }
+}
+
+/* ---------- rendering ---------- */
+
+function rita(){
+  const träffar = [];
+  for (const o of objekt){
+    const p = o.p;
+    if (p.ha < state.minha) continue;
+    if (state.kommun && p.ko !== state.kommun) continue;
+    if (state.lan && p.l !== state.lan) continue;
+    if (state.typer.size && !state.typer.has(p.t)) continue;
+    const d = avstand(state.origin, [p.c[1], p.c[0]]);
+    if (d > state.radius) continue;
+    const s = poangsatt(p);
+    träffar.push({ ...o, dist:d, poang:s.total, delar:s.delar, max:s.max });
+  }
+
+  träffar.sort((a,b) =>
+    state.sort === 'dist' ? a.dist - b.dist :
+    state.sort === 'ha'   ? b.p.ha - a.p.ha :
+                            b.poang - a.poang);
+
+  countEl.textContent = träffar.length + ' myrar';
+
+  lager.clearLayers();
+  träffar.forEach(t => {
+    const poly = L.polygon(t.latlngs, {
+      color: fargAvPoang(t.poang), weight:1.4, opacity:.95,
+      fillColor: fargAvPoang(t.poang), fillOpacity:.28
+    }).bindPopup(popupHtml(t));
+    poly.on('click', () => valj(t.p.id, false));
+    poly._loid = t.p.id;
+    lager.addLayer(poly);
+  });
+
+  listEl.innerHTML = '';
+  if (!träffar.length){
+    listEl.innerHTML = '<div class="empty"><strong>Inga myrar inom filtret</strong>Öka radien eller släpp på minsta storlek.</div>';
+    return;
+  }
+  träffar.slice(0, 120).forEach((t, i) => {
+    const el = document.createElement('button');
+    el.className = 'item' + (state.vald === t.p.id ? ' sel' : '');
+    el.dataset.id = t.p.id;
+    el.innerHTML =
+      '<div class="item-top"><span class="rank">' + (i+1) + '</span>' +
+      '<span class="iname">' + t.p.n + '</span>' +
+      '<span class="score">' + t.poang + '</span></div>' +
+      '<div class="meta">' + (t.p.t || 'Okänd typ') + ' · ' + t.p.ha + ' ha · ' + t.dist.toFixed(1) + ' km' +
+        (t.p.ko ? ' · ' + t.p.ko : '') + '</div>' +
+      kärnband(t.delar, t.max);
+    el.addEventListener('click', () => valj(t.p.id, true));
+    listEl.appendChild(el);
+  });
+
+  const first = träffar[0];
+  if (first && !state.vald) forklaring(first);
+}
+
+// Signaturelementet: varje faktors bidrag som ett band, likt ett borrkärnesnitt.
+function kärnband(delar, max){
+  // Bandet visar varje faktors andel av totalpoängen. Saknas myrtyp
+  // fördelas dess vikt på de andra faktorerna, precis som i poängen.
+  let html = '<div class="core">', fyllt = 0;
+  for (const k in VIKTER){
+    if (delar[k] === null) continue;
+    const bredd = delar[k]*VIKTER[k]*100/max;
+    fyllt += bredd;
+    html += '<span style="width:' + bredd + '%;background:' + FARG[k] + '"></span>';
+  }
+  const rest = 100 - fyllt;
+  html += '<span style="width:' + rest + '%;background:#28322B"></span></div>';
+  return html;
+}
+
+function forklaring(t){
+  const legend = document.createElement('div');
+  legend.className = 'core-legend';
+  legend.innerHTML = Object.keys(VIKTER).map(k =>
+    '<span><i style="background:' + FARG[k] + '"></i>' + ETIKETT[k] + '</span>').join('');
+}
+
+function popupHtml(t){
+  const lat = t.p.c[1], lon = t.p.c[0];
+  const g = 'https://www.google.com/maps?q=' + lat + ',' + lon;
+  return '<b>' + t.p.n + '</b>' +
+    '<span class="pm">' + (t.p.t || 'Okänd myrtyp') + ' · ' + KLASSNAMN[t.p.k] + '</span>' +
+    '<span class="pm">' + t.p.ha + ' ha · ' + t.dist.toFixed(1) + ' km från utgångspunkten</span>' +
+    '<span class="pm">Hjortronpoäng ' + t.poang + ' av 100</span>' +
+    '<button class="copycoord" data-copy="' + lat + ', ' + lon + '">' + lat + ', ' + lon + ' — kopiera</button>' +
+    '<a href="' + g + '" target="_blank" rel="noopener">Öppna i kartor →</a>';
+}
+
+// Fungerar även när visningsappen blockerar utgående länkar.
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('.copycoord');
+  if (!b) return;
+  const text = b.dataset.copy;
+  const klart = () => { b.textContent = 'Kopierat'; setTimeout(() => b.textContent = text + ' — kopiera', 2000); };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(klart, () => markera(b, text));
+  } else {
+    markera(b, text);
+  }
+});
+function markera(b, text){
+  const inp = document.createElement('input');
+  inp.value = text;
+  inp.className = 'coordfield';
+  b.replaceWith(inp);
+  inp.focus(); inp.select(); inp.setSelectionRange(0, text.length);
+}
+
+function valj(id, zooma){
+  state.vald = id;
+  document.querySelectorAll('.item').forEach(el => el.classList.toggle('sel', el.dataset.id === id));
+  lager.eachLayer(l => {
+    if (l._loid === id){
+      if (zooma) map.fitBounds(l.getBounds(), { padding:[40,40], maxZoom:14 });
+      l.openPopup();
+      l.setStyle({ weight:3, color:'#F0B855' });
+    } else {
+      l.setStyle({ weight:1.4 });
+    }
+  });
+  const sel = document.querySelector('.item.sel');
+  if (sel && !zooma) sel.scrollIntoView({ block:'nearest', behavior:'smooth' });
+}
+
+/* ---------- start ---------- */
+map.setView(state.origin, 10);
+laddaIndex().then(() => sattOrigin(state.origin)).catch(visaDatafel);
+
+const legendHost = document.createElement('div');
+legendHost.className = 'core-legend';
+legendHost.style.cssText = 'margin:10px 14px;padding-bottom:2px';
+legendHost.innerHTML = Object.keys(VIKTER).map(k =>
+  '<span><i style="background:' + FARG[k] + '"></i>' + ETIKETT[k] + '</span>').join('');
+document.getElementById('controls').appendChild(legendHost);
+</script>
+</body>
+</html>
