@@ -1,0 +1,635 @@
+{
+ "W": [
+  {
+   "url": "https://geodata.naturvardsverket.se/nedladdning/VMI/W_Dalarna/4_Tolkningsskisser/Kvalitetskoll%20VMI%20W%20-%20Bilaga%201%20korrekta%20objekt%20-%20NV.xlsx"
+  },
+  {
+   "url": "https://geodata.naturvardsverket.se/nedladdning/VMI/W_Dalarna/4_Tolkningsskisser/Kvalitetskoll%20VMI%20W%20-%20Bilaga%202a%20avvikelser%20Saknas%20i%20GIS-skikt-%20NV.xlsx"
+  },
+  {
+   "url": "https://geodata.naturvardsverket.se/nedladdning/VMI/W_Dalarna/4_Tolkningsskisser/Kvalitetskoll%20VMI%20W%20-%20Bilaga%202b%20avvikelser%20Saknas%20helt%20i%20tolkningsskiss%20-%20NV.xlsx"
+  },
+  {
+   "url": "https://geodata.naturvardsverket.se/nedladdning/VMI/W_Dalarna/4_Tolkningsskisser/Kvalitetskoll%20VMI%20W%20-%20Bilaga%202c%20avvikelser%20Saknas%20delvis%20i%20tolkningsskiss%20-%20NV.xlsx"
+  }
+ ],
+ "X": [
+  {
+   "url": "https://geodata.naturvardsverket.se/nedladdning/VMI/X_Gavleborg/4_Tolkningsskisser/Kvalitetskoll%20VMI%20X%20-%20Bilaga%201%20korrekta%20objekt.xlsx"
+  },
+  {
+   "url": "https://geodata.naturvardsverket.se/nedladdning/VMI/X_Gavleborg/4_Tolkningsskisser/Kvalitetskoll%20VMI%20X%20-%20Bilaga%202%20avvikelser.xlsx"
+  }
+ ],
+ "Y": [
+  {
+   "url": "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/Lsty.LstY_vatmark_vmi_yta.zip",
+   "mb": 2.5,
+   "filer": [
+    "Lsty.LstY_vatmark_vmi_yta.dbf",
+    "Lsty.LstY_vatmark_vmi_yta.gpkg",
+    "Lsty.LstY_vatmark_vmi_yta.prj",
+    "Lsty.LstY_vatmark_vmi_yta.shp",
+    "Lsty.LstY_vatmark_vmi_yta.shx",
+    "logga_col_254px.png",
+    "Lsty.LstY_vatmark_vmi_yta.html",
+    "Lsty.LstY_vatmark_vmi_yta.xml",
+    "ReadMe.html"
+   ],
+   "skikt": [
+    {
+     "fil": "Lsty.LstY_vatmark_vmi_yta.shp",
+     "geometri": "POLYGON",
+     "antal": 673,
+     "falt": [
+      "OBJECTID",
+      "LOID",
+      "AREAL_HA",
+      "AREAL_KVM",
+      "NVKLASS",
+      "TPX",
+      "TPY",
+      "LANSKOD",
+      "METODBESKR",
+      "BESKRIVNIN",
+      "NAMN",
+      "ORIGINALID",
+      "REVDATUM",
+      "TILLKDATUM",
+      "OBJEKTLANK",
+      "Shape_area",
+      "Shape_len"
+     ],
+     "exempel": [
+      {
+       "OBJECTID": 1,
+       "LOID": "Y17F6G01",
+       "AREAL_HA": 29.7,
+       "AREAL_KVM": 296605.17064,
+       "NVKLASS": "H�gt naturv�rde",
+       "TPX": 525839.0,
+       "TPY": 6931692.0,
+       "LANSKOD": "22",
+       "METODBESKR": "",
+       "BESKRIVNIN": "",
+       "NAMN": "Granmyran",
+       "ORIGINALID": "25667",
+       "REVDATUM": "",
+       "TILLKDATUM": "",
+       "OBJEKTLANK": "http://ext-dokument.lansstyrelsen.se/Vasternorrland/Dokumentarkiv/Vatmarksinv_punkt/VMI_publikation_1994-2.pdf",
+       "Shape_area": 296367.835726,
+       "Shape_len": 2448.66088834753
+      },
+      {
+       "OBJECTID": 2,
+       "LOID": "Y17F7H01",
+       "AREAL_HA": 91.5,
+       "AREAL_KVM": 914804.52396,
+       "NVKLASS": "Mycket h�gt naturv�rde",
+       "TPX": 531190.0,
+       "TPY": 6935563.0,
+       "LANSKOD": "22",
+       "METODBESKR": "",
+       "BESKRIVNIN": "",
+       "NAMN": "F�ll�smyran",
+       "ORIGINALID": "25648",
+       "REVDATUM": "",
+       "TILLKDATUM": "",
+       "OBJEKTLANK": "http://ext-dokument.lansstyrelsen.se/Vasternorrland/Dokumentarkiv/Vatmarksinv_punkt/VMI_publikation_1994-2.pdf",
+       "Shape_area": 914082.03079,
+       "Shape_len": 6216.97724566866
+      },
+      {
+       "OBJECTID": 3,
+       "LOID": "Y17F7I01",
+       "AREAL_HA": 27.7,
+       "AREAL_KVM": 277150.84771,
+       "NVKLASS": "H�gt naturv�rde",
+       "TPX": 532992.0,
+       "TPY": 6936335.0,
+       "LANSKOD": "22",
+       "METODBESKR": "",
+       "BESKRIVNIN": "",
+       "NAMN": "Klimpmyran",
+       "ORIGINALID": "25642",
+       "REVDATUM": "",
+       "TILLKDATUM": "",
+       "OBJEKTLANK": "http://ext-dokument.lansstyrelsen.se/Vasternorrland/Dokumentarkiv/Vatmarksinv_punkt/VMI_publikation_1994-2.pdf",
+       "Shape_area": 276933.0996655,
+       "Shape_len": 2302.51954458224
+      }
+     ],
+     "prj": "PROJCS[\"SWEREF99_TM\",GEOGCS[\"GCS_SWEREF99\",DATUM[\"D_SWEREF99\",SPHEROID[\"GRS_1980\",6378137.0,298.257222101]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Transverse_Mercator\"]"
+    }
+   ]
+  },
+  {
+   "url": "https://geodata.naturvardsverket.se/nedladdning/VMI/Y_Vasternorrland/4_Tolkningsskisser/Kvalitetskoll%20VMI%20Y%20-%20Bilaga%201%20korrekta%20objekt.xlsx"
+  },
+  {
+   "url": "https://geodata.naturvardsverket.se/nedladdning/VMI/Y_Vasternorrland/4_Tolkningsskisser/Kvalitetskoll%20VMI%20Y%20-%20Bilaga%202a%20avvikelser%20Saknas%20i%20GIS-skikt.xlsx"
+  },
+  {
+   "url": "https://geodata.naturvardsverket.se/nedladdning/VMI/Y_Vasternorrland/4_Tolkningsskisser/Kvalitetskoll%20VMI%20Y%20-%20Bilaga%202b%20avvikelser%20Saknas%20i%20tolkningsskiss.xlsx"
+  },
+  {
+   "url": "https://geodata.naturvardsverket.se/nedladdning/VMI/Y_Vasternorrland/4_Tolkningsskisser/Kvalitetskoll%20VMI%20Y%20-%20Bilaga%203%20rikk%c3%a4rr.xlsx"
+  }
+ ],
+ "Z": [
+  {
+   "url": "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/Lstz.LstZ_Vatmarksinventering.zip",
+   "mb": 13.7,
+   "filer": [
+    "Lstz.LstZ_Vatmarksinventering.dbf",
+    "Lstz.LstZ_Vatmarksinventering.gpkg",
+    "Lstz.LstZ_Vatmarksinventering.prj",
+    "Lstz.LstZ_Vatmarksinventering.shp",
+    "Lstz.LstZ_Vatmarksinventering.shx",
+    "logga_col_254px.png",
+    "Lstz.LstZ_Vatmarksinventering.html",
+    "Lstz.LstZ_Vatmarksinventering.xml",
+    "ReadMe.html"
+   ],
+   "skikt": [
+    {
+     "fil": "Lstz.LstZ_Vatmarksinventering.shp",
+     "geometri": "POLYGONZ",
+     "antal": 2140,
+     "falt": [
+      "OBJECTID",
+      "ORIGINALID",
+      "NAMN",
+      "BESKRIVNIN",
+      "REFERENS",
+      "METODBESKR",
+      "OBJTYP",
+      "KLASS",
+      "TILLKDATUM",
+      "ANM",
+      "UGRNAMN",
+      "AMNESOMR",
+      "LAGRUM",
+      "XCOORD",
+      "YCOORD",
+      "Shape_area",
+      "Shape_len"
+     ],
+     "exempel": [
+      {
+       "OBJECTID": 1,
+       "ORIGINALID": "15D7H02",
+       "NAMN": "MYR � L�VKL�PPEN 2 KM SV SJ�N �KVANDAREN",
+       "BESKRIVNIN": "",
+       "REFERENS": "L�nsstyrelsens rapport: V�tmarker i J�mtlands l�n",
+       "METODBESKR": "Sk�rmdigitaliserat",
+       "OBJTYP": "V�tmark",
+       "KLASS": "2",
+       "TILLKDATUM": "2000",
+       "ANM": "",
+       "UGRNAMN": "Natur",
+       "AMNESOMR": "V�tmarker",
+       "LAGRUM": "",
+       "XCOORD": 1388068.17545,
+       "YCOORD": 6839255.0049,
+       "Shape_area": 856717.791468313,
+       "Shape_len": 7306.92215665589
+      },
+      {
+       "OBJECTID": 2,
+       "ORIGINALID": "15D7I02",
+       "NAMN": "MYR � STOR-TOV�SEN  28 KM SSV LILLH�RDAL",
+       "BESKRIVNIN": "",
+       "REFERENS": "L�nsstyrelsens rapport: V�tmarker i J�mtlands l�n",
+       "METODBESKR": "Sk�rmdigitaliserat",
+       "OBJTYP": "V�tmark",
+       "KLASS": "2",
+       "TILLKDATUM": "2000",
+       "ANM": "",
+       "UGRNAMN": "Natur",
+       "AMNESOMR": "V�tmarker",
+       "LAGRUM": "",
+       "XCOORD": 1392740.87894,
+       "YCOORD": 6839707.87452,
+       "Shape_area": 1491740.58837074,
+       "Shape_len": 7007.08254110845
+      },
+      {
+       "OBJECTID": 3,
+       "ORIGINALID": "15D8G01",
+       "NAMN": "�VERSJ�K�LEN  30 KM SV LILLH�RDAL",
+       "BESKRIVNIN": "",
+       "REFERENS": "L�nsstyrelsens rapport: V�tmarker i J�mtlands l�n",
+       "METODBESKR": "Sk�rmdigitaliserat",
+       "OBJTYP": "V�tmark",
+       "KLASS": "1",
+       "TILLKDATUM": "2000",
+       "ANM": "",
+       "UGRNAMN": "Natur",
+       "AMNESOMR": "V�tmarker",
+       "LAGRUM": "",
+       "XCOORD": 1380190.909,
+       "YCOORD": 6843549.37111,
+       "Shape_area": 20915280.3208471,
+       "Shape_len": 30689.7400881248
+      }
+     ],
+     "prj": "PROJCS[\"SWEREF99_TM\",GEOGCS[\"GCS_SWEREF99\",DATUM[\"D_SWEREF99\",SPHEROID[\"GRS_1980\",6378137.0,298.257222101]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Transverse_Mercator\"]"
+    }
+   ]
+  }
+ ],
+ "AC": [
+  {
+   "url": "https://geodata.naturvardsverket.se/nedladdning/VMI/AC_Vasterbotten/4_Tolkningsskisser/VMI%20AC%20leverans%20bilaga%201%20korrekta%20objekt.xlsx"
+  },
+  {
+   "url": "https://geodata.naturvardsverket.se/nedladdning/VMI/AC_Vasterbotten/4_Tolkningsskisser/VMI%20AC%20leverans%20bilaga%202%20avvikelser.xlsx"
+  }
+ ],
+ "BD": [
+  {
+   "url": "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/Lstbd.VMI_inventeringsytor.zip",
+   "mb": 3.3,
+   "filer": [
+    "Lista_Med_Alias_Lstbd.VMI_inventeringsytor.csv",
+    "logga_col_254px.png",
+    "Lstbd.VMI_inventeringsytor.cpg",
+    "Lstbd.VMI_inventeringsytor.dbf",
+    "Lstbd.VMI_inventeringsytor.gpkg",
+    "Lstbd.VMI_inventeringsytor.prj",
+    "Lstbd.VMI_inventeringsytor.shp",
+    "Lstbd.VMI_inventeringsytor.shx",
+    "Lstbd.VMI_inventeringsytor.xml",
+    "ReadMe.html"
+   ],
+   "skikt": [
+    {
+     "fil": "Lstbd.VMI_inventeringsytor.shp",
+     "geometri": "POLYGONZ",
+     "antal": 10117,
+     "falt": [
+      "OBJECTID",
+      "Objekt_ID",
+      "Delobjekt_",
+      "Element_ID",
+      "Morf_typ",
+      "Hyd_typ",
+      "Oveg_typ",
+      "Veg_typ",
+      "Krontackni",
+      "Skog_typ",
+      "Elementand",
+      "Element_ny",
+      "Element_00",
+      "Element_01",
+      "Element_02",
+      "Element_03",
+      "Element_04",
+      "Element_05",
+      "Falt_Datum",
+      "Shape_STAr",
+      "Shape_STLe"
+     ],
+     "exempel": [
+      {
+       "OBJECTID": 1,
+       "Objekt_ID": "26L8I01",
+       "Delobjekt_": "26L8I011",
+       "Element_ID": "26L8I01111",
+       "Morf_typ": "golv",
+       "Hyd_typ": "fastmatta",
+       "Oveg_typ": "Gräs/halvgräsdominerad vegetation",
+       "Veg_typ": "tallkärr av fattig vitmosstyp",
+       "Krontackni": "Över 25% krontäckning",
+       "Skog_typ": "Barrskog, mer än 60% barrträd",
+       "Elementand": 33,
+       "Element_ny": "",
+       "Element_00": "",
+       "Element_01": "",
+       "Element_02": "",
+       "Element_03": "",
+       "Element_04": "",
+       "Element_05": "",
+       "Falt_Datum": "19970827",
+       "Shape_STAr": 7889.07945853,
+       "Shape_STLe": 329.63391025865934
+      },
+      {
+       "OBJECTID": 2,
+       "Objekt_ID": "26L8I01",
+       "Delobjekt_": "26L8I013",
+       "Element_ID": "26L8I01351",
+       "Morf_typ": "sträng",
+       "Hyd_typ": "fastmatta",
+       "Oveg_typ": "Gräs/halvgräsdominerad vegetation",
+       "Veg_typ": "öppet fastmattekärr",
+       "Krontackni": "11-25% krontäckning",
+       "Skog_typ": "Blandskog, mellan 40% och 60% av barr- och lövträd",
+       "Elementand": 15,
+       "Element_ny": "",
+       "Element_00": "",
+       "Element_01": "",
+       "Element_02": "",
+       "Element_03": "",
+       "Element_04": "",
+       "Element_05": "",
+       "Falt_Datum": "19970827",
+       "Shape_STAr": 1141.817275615,
+       "Shape_STLe": 218.80105153446686
+      },
+      {
+       "OBJECTID": 3,
+       "Objekt_ID": "26L8I01",
+       "Delobjekt_": "26L8I013",
+       "Element_ID": "26L8I01311",
+       "Morf_typ": "golv",
+       "Hyd_typ": "mjukmatta",
+       "Oveg_typ": "Gräs/halvgräsdominerad vegetation",
+       "Veg_typ": "öppet mjukmattekärr",
+       "Krontackni": "Helt öppet",
+       "Skog_typ": "",
+       "Elementand": 55,
+       "Element_ny": "",
+       "Element_00": "",
+       "Element_01": "",
+       "Element_02": "",
+       "Element_03": "golvet ligger mellan strängar",
+       "Element_04": "",
+       "Element_05": "",
+       "Falt_Datum": "19970827",
+       "Shape_STAr": 3731.428015585,
+       "Shape_STLe": 263.0280319252435
+      }
+     ],
+     "prj": "PROJCS[\"SWEREF99_TM\",GEOGCS[\"GCS_SWEREF99\",DATUM[\"D_SWEREF99\",SPHEROID[\"GRS_1980\",6378137.0,298.257222101]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Transverse_Mercator\"]"
+    }
+   ]
+  },
+  {
+   "url": "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/Lstbd.nv_vmi_naturvardesklass_hyperlinked.zip",
+   "mb": 43.0,
+   "filer": [
+    "Lista_Med_Alias_Lstbd.nv_vmi_naturvardesklass_hyperlinked.csv",
+    "logga_col_254px.png",
+    "Lstbd.nv_vmi_naturvardesklass_hyperlinked.cpg",
+    "Lstbd.nv_vmi_naturvardesklass_hyperlinked.dbf",
+    "Lstbd.nv_vmi_naturvardesklass_hyperlinked.gpkg",
+    "Lstbd.nv_vmi_naturvardesklass_hyperlinked.prj",
+    "Lstbd.nv_vmi_naturvardesklass_hyperlinked.shp",
+    "Lstbd.nv_vmi_naturvardesklass_hyperlinked.shx",
+    "Lstbd.nv_vmi_naturvardesklass_hyperlinked.xml",
+    "ReadMe.html"
+   ],
+   "skikt": [
+    {
+     "fil": "Lstbd.nv_vmi_naturvardesklass_hyperlinked.shp",
+     "geometri": "POLYGON",
+     "antal": 5340,
+     "falt": [
+      "OBJECTID",
+      "LANKOD",
+      "LOID",
+      "OBJNAMN",
+      "NVKLASS",
+      "Hyperlink",
+      "TPX",
+      "TPY",
+      "PERIMETER",
+      "AREAL_KVM",
+      "AREAL_HA",
+      "Shape_STAr",
+      "Shape_STLe"
+     ],
+     "exempel": [
+      {
+       "OBJECTID": 1,
+       "LANKOD": "BD",
+       "LOID": "BD31L2A03",
+       "OBJNAMN": "Våtmark ost Kelottijärvi, 36 km NO Pulsujärvi",
+       "NVKLASS": "Högt naturvärde",
+       "Hyperlink": "",
+       "TPX": 783029.0,
+       "TPY": 7615421.0,
+       "PERIMETER": 23948.47549,
+       "AREAL_KVM": 5384325.43769,
+       "AREAL_HA": 538.4,
+       "Shape_STAr": 5382261.7672975,
+       "Shape_STLe": 23943.892210652037
+      },
+      {
+       "OBJECTID": 2,
+       "LANKOD": "BD",
+       "LOID": "BD31K3E01",
+       "OBJNAMN": "Våtmark syd Lavnjitvrri, 13 km NO Pulsujärvi",
+       "NVKLASS": "Vissa naturvärden",
+       "Hyperlink": "",
+       "TPX": 755492.0,
+       "TPY": 7616337.0,
+       "PERIMETER": 21356.03073,
+       "AREAL_KVM": 2278324.47244,
+       "AREAL_HA": 227.8,
+       "Shape_STAr": 2277350.491597,
+       "Shape_STLe": 21351.471068128292
+      },
+      {
+       "OBJECTID": 3,
+       "LANKOD": "BD",
+       "LOID": "BD31J2J01",
+       "OBJNAMN": "Våtmark S Juktsuåive, 78 km V Karesuando",
+       "NVKLASS": "Högt naturvärde",
+       "Hyperlink": "",
+       "TPX": 728378.0,
+       "TPY": 7614637.0,
+       "PERIMETER": 30149.93325,
+       "AREAL_KVM": 4862443.21569,
+       "AREAL_HA": 486.2,
+       "Shape_STAr": 4860154.973284,
+       "Shape_STLe": 30142.828545439483
+      }
+     ],
+     "prj": "PROJCS[\"SWEREF99_TM\",GEOGCS[\"GCS_SWEREF99\",DATUM[\"D_SWEREF99\",SPHEROID[\"GRS_1980\",6378137.0,298.257222101]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Transverse_Mercator\"]"
+    }
+   ]
+  },
+  {
+   "url": "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/Lstbd.vmi_vatmarkstyper_delobjekt.zip",
+   "mb": 133.8,
+   "filer": [
+    "Lista_Med_Alias_Lstbd.vmi_vatmarkstyper_delobjekt.csv",
+    "logga_col_254px.png",
+    "Lstbd.vmi_vatmarkstyper_delobjekt.cpg",
+    "Lstbd.vmi_vatmarkstyper_delobjekt.dbf",
+    "Lstbd.vmi_vatmarkstyper_delobjekt.gpkg",
+    "Lstbd.vmi_vatmarkstyper_delobjekt.prj",
+    "Lstbd.vmi_vatmarkstyper_delobjekt.shp",
+    "Lstbd.vmi_vatmarkstyper_delobjekt.shx",
+    "Lstbd.vmi_vatmarkstyper_delobjekt.xml",
+    "ReadMe.html"
+   ],
+   "skikt": [
+    {
+     "fil": "Lstbd.vmi_vatmarkstyper_delobjekt.shp",
+     "geometri": "POLYGONZ",
+     "antal": 88639,
+     "falt": [
+      "OBJECTID",
+      "OBJ_ID",
+      "DOBJ_TYPNR",
+      "DOBJ_TYPTX",
+      "DELOBJID",
+      "DOBJ_TYPKL",
+      "Shape_STAr",
+      "Shape_STLe"
+     ],
+     "exempel": [
+      {
+       "OBJECTID": 1,
+       "OBJ_ID": "31K5G01",
+       "DOBJ_TYPNR": 2,
+       "DOBJ_TYPTX": "KARRTOPO",
+       "DELOBJID": "31K5G012",
+       "DOBJ_TYPKL": "Topogent till svagt sluttande kärr",
+       "Shape_STAr": 386513.241367145,
+       "Shape_STLe": 6314.535984966285
+      },
+      {
+       "OBJECTID": 2,
+       "OBJ_ID": "31K5G01",
+       "DOBJ_TYPNR": 3,
+       "DOBJ_TYPTX": "TJARN",
+       "DELOBJID": "31K5G013",
+       "DOBJ_TYPKL": "Tjärn",
+       "Shape_STAr": 99761.936767725,
+       "Shape_STLe": 1267.4717476817912
+      },
+      {
+       "OBJECTID": 3,
+       "OBJ_ID": "31K5G01",
+       "DOBJ_TYPNR": 1,
+       "DOBJ_TYPTX": "BLANDPAL",
+       "DELOBJID": "31K5G011",
+       "DOBJ_TYPKL": "Blandmyr av palstyp",
+       "Shape_STAr": 415802.940335505,
+       "Shape_STLe": 4291.022273749363
+      }
+     ],
+     "prj": "PROJCS[\"SWEREF99_TM\",GEOGCS[\"GCS_SWEREF99\",DATUM[\"D_SWEREF99\",SPHEROID[\"GRS_1980\",6378137.0,298.257222101]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Transverse_Mercator\"]"
+    }
+   ]
+  }
+ ],
+ "_katalog": [
+  "http://ext-dokument.lansstyrelsen.se/Stockholm/Geodata/LstAB",
+  "http://ext-dokument.lansstyrelsen.se/VastraGotaland/Naturvard/Rikkarr/Komplettering_metadata_LstO_Rikkarr.pdf",
+  "http://inspire.ec.europa.eu/metadata-codelist/ConditionsApplyingToAccessAndUse/conditionsUnknown",
+  "http://inspire.ec.europa.eu/metadata-codelist/ConditionsApplyingToAccessAndUse/noConditionsApply",
+  "http://purl.org/dc/elements/1.1/",
+  "http://purl.org/dc/terms/",
+  "http://resources.lgk.se/metadata/code-lists/SubResourceType",
+  "http://resources.lgk.se/metadata/code-lists/SubResourceType#Karttjänst",
+  "http://schemas.opengis.net/csw/2.0.2/CSW-discovery.xsd",
+  "http://schemas.opengis.net/ows/1.0.0/owsExceptionReport.xsd",
+  "http://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_19139_Schemas/resources/codelist/ML_gmxCodelists.xml#MD_CharacterSetCode",
+  "http://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_19139_Schemas/resources/codelist/ML_gmxCodelists.xml#MD_GeometricObjectTypeCode",
+  "http://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_19139_Schemas/resources/codelist/ML_gmxCodelists.xml#MD_KeywordTypeCode",
+  "http://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_19139_Schemas/resources/codelist/ML_gmxCodelists.xml#MD_MaintenanceFrequencyCode",
+  "http://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_19139_Schemas/resources/codelist/ML_gmxCodelists.xml#MD_ProgressCode",
+  "http://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_19139_Schemas/resources/codelist/ML_gmxCodelists.xml#MD_RestrictionCode",
+  "http://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_19139_Schemas/resources/codelist/ML_gmxCodelists.xml#MD_ScopeCode",
+  "http://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_19139_Schemas/resources/codelist/ML_gmxCodelists.xml#MD_SpatialRepresentationTypeCode",
+  "http://www.fao.org/geonetwork",
+  "http://www.geodata.com/thesaurus/topiccats",
+  "http://www.geodata.com/thesaurus/topiccats#biota",
+  "http://www.isotc211.org/2005/gmx",
+  "http://www.lansstyrelsen.se/gotland/SiteCollectionDocuments/Sv/Publikationer/Natur-och-miljö/rikkarr.pdf",
+  "http://www.lansstyrelsen.se/gotland/SiteCollectionDocuments/Sv/Publikationer/Natur-och-miljö/vatmarker_pa_gotland_del%201.pdf",
+  "http://www.lansstyrelsen.se/gotland/SiteCollectionDocuments/Sv/Publikationer/Natur-och-miljö/vatmarker_pa_gotland_del2.pdf",
+  "http://www.opengis.net/cat/csw/2.0.2",
+  "http://www.opengis.net/def/crs/EPSG/0/3006",
+  "http://www.opengis.net/ows",
+  "http://www.w3.org/2001/XMLSchema-instance",
+  "https://catalog.lansstyrelsen.se/store/18/resource/DM_2020_11",
+  "https://creativecommons.org/publicdomain/zero/1.0/legalcode.sv",
+  "https://ext-dokument.lansstyrelsen.se/Jamtland/Dokumentarkiv/Dokumentarkiv_GDK/Våtmarker",
+  "https://ext-dokument.lansstyrelsen.se/Skane/Bilder_WebbGIS/Gron_Infrastruktur_Logga.png",
+  "https://ext-dokument.lansstyrelsen.se/Uppsala/Geodata/LST_Atervatning.zip",
+  "https://ext-dokument.lansstyrelsen.se/Uppsala/Geodata_relaterade_dokument/LstC",
+  "https://ext-dokument.lansstyrelsen.se/Uppsala/exempelbilder_gdk/lstc_ansvnaturtyp_adellovmiljoer.jpg",
+  "https://ext-dokument.lansstyrelsen.se/Vastmanland/Geodata/externa_lyrfiler/LstU_Rikkarrsinventering_lyrfil.zip",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_LSTGI_PROJEKT.LST_GI_vmivtmrk_andelsanalys_myrreg.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_LSTGI_PROJEKT.LST_GI_vmivtmrk_andelsanalys_nat.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_LSTU.PG_vatmarksinv.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lstac.LstAC_GI_VATMRK_trakt.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lstbd.VMI_inventeringsytor.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lstbd.nv_vmi_naturvardesklass_hyperlinked.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lstbd.vmi_vatmarkstyper_delobjekt.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lstd.LstD_GI_VATMRK_trakt.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lsti.Inv_Rikkarr_objekt.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lsti.Inv_vmi_delobjekt.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lsti.Inv_vmi_ingrepp.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lsti.Inv_vmi_objekt.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lstm.LstM_GI_LIMNISKT_VK.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lstm.naturskydd_vatmarksinventering_skane.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lsto.LstO_GI_VATMRK_trakt.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lsto.pg204_rikkarr.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lsto.pg401_rikkarr_dikespaverkan_ext.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lsto.pg401_vatmark_dikespaverkan_ext.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lsts.LstS_GI_VATMRK_trakt.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lstt.LstT_GI_VATMRK_trakt.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lstt.Vatmarksinventering.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lstu.PG_vatmarksinv.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lstu.rikkarrsinventering.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lstw.PG204_nvlvatm.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lsty.LstY_GI_VATMRK_trakt.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lsty.LstY_vatmark_vmi_yta.xml",
+  "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_Lstz.LstZ_Vatmarksinventering.xml",
+  "https://ext-dokument.lansstyrelsen.se/skane/Dokumentarkiv/GI/Rapporter/Framtagande_av_GIS_underlag_Limniskt_GI_Skane.pdf",
+  "https://ext-dokument.lansstyrelsen.se/sodermanland/Publika_dokument/Metodbeskrivning",
+  "https://ext-geodata-lokala-visning.lansstyrelsen.se/arcgis/rest/services/LSTAC/LstAC_Natur_Gron_Infrastruktur_ext/MapServer/5",
+  "https://ext-geodata-lokala-visning.lansstyrelsen.se/arcgis/rest/services/LSTD/LstD_GI_Myllrande_vatmarker_EXT/MapServer/0",
+  "https://ext-geodata-lokala-visning.lansstyrelsen.se/arcgis/rest/services/LSTM/LstM_Nat_Ana_GI_Ext/MapServer/14",
+  "https://ext-geodata-lokala-visning.lansstyrelsen.se/arcgis/rest/services/LSTT/LstT_GI_trakt_ext/MapServer/2",
+  "https://ext-geodata-lokala-visning.lansstyrelsen.se/arcgis/rest/services/LSTT/LstT_GI_trakt_ext/MapServer/3",
+  "https://ext-geodata-lokala-visning.lansstyrelsen.se/arcgis/rest/services/LSTT/LstT_Natur_vatmark_ext/MapServer/0",
+  "https://ext-geodata-lokala-visning.lansstyrelsen.se/arcgis/rest/services/LSTY/LstY_Natur_ext/MapServer/7",
+  "https://ext-geodata-lokala-visning.lansstyrelsen.se/arcgis/rest/services/LSTZ/LSTZ_Vatmark/MapServer",
+  "https://ext-geodata-lokala-visning.lansstyrelsen.se/arcgis/rest/services/LSTZ/LSTZ_Vatmark/MapServer/1",
+  "https://ext-geodata-lokala-visning.lansstyrelsen.se/arcgis/services/LSTZ/LSTZ_Vatmark/MapServer/WMSServer?request=GetCapabilities&service=WMS",
+  "https://ext-geodata-lokala.lansstyrelsen.se/arcgis/rest/services/LSTM/lstm_gi/MapServer",
+  "https://ext-geodata-lokala.lansstyrelsen.se/arcgis/services/LSTAB/lstab_gi_wms_gron_infrastruktur_raster/MapServer/WMSServer?&layers=LstAB_GI_Vatmarker_tathet_1000m",
+  "https://ext-geodata-lokala.lansstyrelsen.se/arcgis/services/LSTM/lstm_gi/MapServer/WMSServer?request=GetCapabilities&service=WMS",
+  "https://ext-geoportal.lansstyrelsen.se/standard/?appid=04f1350c23694d36a22f05fe5ac62ff3",
+  "https://naturvardsverket.diva-portal.org/smash/get/diva2:912823/FULLTEXT01.pdf",
+  "https://resources.geodata.se/codelist/metadata/anvandningsrestriktioner.xml#CC01.0",
+  "https://resources.geodata.se/codelist/metadata/anvandningsrestriktioner.xml#CCby4.0",
+  "https://resources.geodata.se/codelist/metadata/anvandningsrestriktioner.xml#licensBehovs",
+  "https://resources.geodata.se/codelist/metadata/atkomstrestriktioner.xml#ImmateriellaRattigheterUpphovsratt",
+  "https://resources.geodata.se/codelist/metadata/atkomstrestriktioner.xml#IngenBegransning",
+  "https://resources.geodata.se/codelist/metadata/publication.xml",
+  "https://resources.geodata.se/codelist/metadata/publication.xml#lansstyrelsernas-externa-geodatakatalog",
+  "https://resources.geodata.se/codelist/metadata/publication.xml#lansstyrelsernas-externa-geodatakatalog-som-geodata-for-nedladdning",
+  "https://resources.geodata.se/codelist/metadata/publication.xml#nationell-geodataportal",
+  "https://resources.lgk.se/codelist/metadata/haspersondetails.xml",
+  "https://resources.lgk.se/codelist/metadata/haspersondetails.xml#no",
+  "https://resources.lgk.se/codelist/metadata/initiativ.xml",
+  "https://resources.lgk.se/codelist/metadata/initiativ.xml#groninfrastruktur",
+  "https://resources.lgk.se/codelist/metadata/initiativ.xml#oppnadata",
+  "https://resources.lgk.se/codelist/metadata/resursklass.xml",
+  "https://resources.lgk.se/codelist/metadata/resursklass.xml#lst-verksamhetsdata",
+  "https://www.lansstyrelsen.se/download/18.613850ae170c00827a898dd/1584535396475/Handlingsplan%20f%C3%B6r%20gr%C3%B6n%20infrastruktur%20i%20V%C3%A4sternorrland%C2%A0-%20kunskapsunderlag%20och%20%C3%A5tg%C3%A4rder%202020.pdf",
+  "https://www.lansstyrelsen.se/skane/samhalle/planering-och-byggande/gron-infrastruktur.html",
+  "https://www.lansstyrelsen.se/vastra-gotaland/om-oss/vara-tjanster/publikationer/2023/rikkarr-i-vastra-gotalands-lan---inventering-och-kvalitetssakring-1995-2022.html",
+  "https://www.lansstyrelsen.se/vastra-gotaland/om-oss/vara-tjanster/publikationer/2024/vatmarker-och-rikkarr-i-vastra-gotalands-lan---analyser-och-urval-av-omraden-med-mojlig-hydrologisk-paverkan.html",
+  "https://www.lansstyrelsen.se/vastra-gotaland/samhalle/planering-och-byggande/gron-infrastruktur.html",
+  "https://www.lansstyrelsen.se/webdav/files/planeringskatalogen/gotland/publikationer/natur-och-miljo/vatmarker_pa_gotland_del2.pdf"
+ ],
+ "_felsok": [
+  "CSW 'våtmarksinventering': HTTP 200, 605 tecken: '<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\r\\n<ows:ExceptionReport xmlns:ows=\"http://www.opengis.net/ows\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"1.2.0\" xsi:schemaLocation=\"http://www.opengis.net/ows http://schemas.opengis.net/ows/1.0.0/owsExceptionReport.xsd\">\\r\\n  <ows:Exception exc'",
+  "Sök-API 'våtmarksinventering': HTTP 200, 572470 tecken: '{\"took\":10,\"timed_out\":false,\"_shards\":{\"total\":1,\"successful\":1,\"skipped\":0,\"failed\":0},\"hits\":{\"total\":{\"value\":5,\"relation\":\"eq\"},\"max_score\":9.573029,\"hits\":[{\"_index\":\"gn-records\",\"_id\":\"de9bb29c-0f30-4e87-a88b-20f92aed5113\",\"_score\":9.573029,\"_source\":{\"docType\":\"metadata\",\"document\":\"\",\"metad'",
+  "CSW 'VMI': HTTP 200, 144516 tecken: '<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\r\\n<csw:GetRecordsResponse xmlns:csw=\"http://www.opengis.net/cat/csw/2.0.2\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.opengis.net/cat/csw/2.0.2 http://schemas.opengis.net/csw/2.0.2/CSW-discovery.xsd\">\\r\\n  <csw:SearchStatu'",
+  "Sök-API 'VMI': HTTP 200, 2849173 tecken: '{\"took\":9,\"timed_out\":false,\"_shards\":{\"total\":1,\"successful\":1,\"skipped\":0,\"failed\":0},\"hits\":{\"total\":{\"value\":27,\"relation\":\"eq\"},\"max_score\":9.439471,\"hits\":[{\"_index\":\"gn-records\",\"_id\":\"c56b7935-4da9-4976-99cd-93f93bb2ba9a\",\"_score\":9.439471,\"_source\":{\"docType\":\"metadata\",\"document\":\"\",\"metad'",
+  "CSW 'Våtmarksinventeringen': HTTP 200, 605 tecken: '<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\r\\n<ows:ExceptionReport xmlns:ows=\"http://www.opengis.net/ows\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"1.2.0\" xsi:schemaLocation=\"http://www.opengis.net/ows http://schemas.opengis.net/ows/1.0.0/owsExceptionReport.xsd\">\\r\\n  <ows:Exception exc'",
+  "Sök-API 'Våtmarksinventeringen': HTTP 200, 2141633 tecken: '{\"took\":11,\"timed_out\":false,\"_shards\":{\"total\":1,\"successful\":1,\"skipped\":0,\"failed\":0},\"hits\":{\"total\":{\"value\":23,\"relation\":\"eq\"},\"max_score\":8.901082,\"hits\":[{\"_index\":\"gn-records\",\"_id\":\"bc80815a-34c2-4bfd-a2bf-901df31d4a71\",\"_score\":8.901082,\"_source\":{\"docType\":\"metadata\",\"document\":\"\",\"meta'"
+ ]
+}
