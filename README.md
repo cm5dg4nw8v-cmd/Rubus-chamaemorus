@@ -1,2 +1,27 @@
-# Rubus-chamaemorus
-Hitta Rubus norr om Dalälven
+# Rubus chamaemorus
+
+Hjortronskannern: en karta som hittar lovande hjortronmyrar norr om Dalälven. Den bygger på Naturvårdsverkets våtmarksinventering (VMI).
+
+## Innehåll
+
+| Sökväg | Vad det är |
+| --- | --- |
+| `hjortronskannern.html` | Appen. Den nuvarande versionen täcker bara Hälsingland, med datan inbäddad. |
+| `data/` | En datafil per län (`W.json`, `X.json` …) och `index.json`. Filerna skapas av datapipelinen. |
+| `pipeline/` | Python-skript som hämtar och bearbetar VMI. |
+| `.github/workflows/vmi-data.yml` | GitHub Actions-flödet som kör pipelinen. |
+
+## Så uppdateras datan
+
+1. Öppna fliken **Actions** i repot och välj **VMI-data** till vänster.
+2. Tryck på **Run workflow**.
+   - Steget **leta** tar reda på var VMI-filerna för varje län finns och vilka fält de har. Resultatet visas på körningens sida och sparas i `pipeline/discovered.json`.
+   - Steget **bygg** laddar ner filerna i `pipeline/sources.json` och skriver `data/<län>.json`.
+
+Länen är Dalarna (W), Gävleborg (X), Västernorrland (Y), Jämtland (Z), Västerbotten (AC) och Norrbotten (BD). I Dalarna och Gävleborg behålls bara myrar vars mittpunkt ligger norr om Dalälven. Mer om gränsen finns i `pipeline/dalalven.py`.
+
+VMI täcker inte fjällen. Där ingår bara myrar större än 10 ha, och i Norrbotten bara myrar större än 50 ha.
+
+## Källor
+
+VMI © Naturvårdsverket och länsstyrelserna, öppna data (CC0).

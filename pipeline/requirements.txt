@@ -1,0 +1,4 @@
+pyshp>=2.3
+pyproj>=3.6
+shapely>=2.0
+requests>=2.31

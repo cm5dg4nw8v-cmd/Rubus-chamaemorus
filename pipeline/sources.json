@@ -1,0 +1,9 @@
+{
+ "_om": "Var VMI-data för varje län hämtas. Fyll i url efter att 'discover'-körningen har visat var filerna finns. 'falt' anger fältnamn om de inte hittas automatiskt; 'typkoder' översätter sifferkoder till myrtyper; 'skikt' är ett mönster för rätt shapefil om zip-filen innehåller flera.",
+ "W":  {"url": ""},
+ "X":  {"url": ""},
+ "Y":  {"url": "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/Lsty.LstY_vatmark_vmi_yta.zip"},
+ "Z":  {"url": ""},
+ "AC": {"url": ""},
+ "BD": {"url": ""}
+}
