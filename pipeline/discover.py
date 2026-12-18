@@ -37,7 +37,7 @@ LST_KATALOGER = [
     "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/",
 ]
 LST_PREFIX = {"W": "lstw", "X": "lstx", "Y": "lsty", "Z": "lstz", "AC": "lstac", "BD": "lstbd"}
-NYCKELORD = re.compile(r"vmi|vatmark|våtmark|wetland", re.I)
+NYCKELORD = re.compile(r"vmi|vatm|våtm|wetland|myr", re.I)
 MAX_MB = 250
 
 S = requests.Session()
@@ -142,7 +142,7 @@ def undersok_zip(url):
 
 
 KATALOG = "https://ext-geodatakatalog.lansstyrelsen.se/GeodataKatalogen/srv"
-SOKORD = ["våtmarksinventering", "VMI", "Våtmarksinventeringen"]
+SOKORD = ["våtmarksinventering", "VMI", "Våtmarksinventeringen", "våtmark", "myr", "våtmarker"]
 FELSOK = []  # råa svar som hjälper oss förstå vad som gick fel
 
 
@@ -205,6 +205,23 @@ def gissade_lankar(kod):
     return hittade
 
 
+def undersok_xlsx(url):
+    """Visar rubrikraden och några rader ur ett Excel-ark."""
+    try:
+        import openpyxl
+        r = S.get(url, timeout=300)
+        r.raise_for_status()
+        wb = openpyxl.load_workbook(io.BytesIO(r.content), read_only=True, data_only=True)
+        ark = []
+        for ws in wb.worksheets[:3]:
+            rader = [[str(c) if c is not None else "" for c in rad] for rad in ws.iter_rows(max_row=6, values_only=True)]
+            ark.append({"fil": ws.title, "geometri": "tabell", "antal": ws.max_row, "falt": rader[0] if rader else [],
+                        "exempel": rader[1:4]})
+        return {"url": url, "mb": round(len(r.content) / 1e6, 2), "skikt": ark}
+    except Exception as e:  # noqa: BLE001
+        return {"url": url, "fel": str(e)}
+
+
 def main():
     rapport = {}
     katalog = katalog_lankar()
@@ -229,7 +246,7 @@ def main():
         # 2. Länsstyrelsernas filer, funna via geodatakatalogen
         for z in zippar:
             n = z.rsplit("/", 1)[-1].lower()
-            if n.startswith(LST_PREFIX[kod] + ".") and NYCKELORD.search(n):
+            if n.startswith(LST_PREFIX[kod] + "."):
                 kandidater.append(z)
 
         # 3. Gissade filnamn efter Västernorrlands mönster
@@ -242,6 +259,8 @@ def main():
             print("  ->", k)
             if k.lower().endswith(".zip"):
                 rapport[kod].append(undersok_zip(k))
+            elif re.search(r"\.xlsx$", k, re.I):
+                rapport[kod].append(undersok_xlsx(k))
             else:
                 rapport[kod].append({"url": k})
 
